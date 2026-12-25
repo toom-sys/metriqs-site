@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en-GB"{{attrs}}>
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="{{desc}}">
+<meta name="theme-color" content="#E4F0F8">
+{{head}}
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body data-view="page" data-part="{{part}}">
+<header><div class="ttl"><a class="brand" href="{{home}}" data-go="home" aria-label="Metriqs, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26V20H12V13H20V7H25" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="26" cy="7" r="4.6" fill="currentColor"/></svg><span>Metriqs</span></a><span class="asof" id="asof">{{asof}}</span></div>
+<nav aria-label="Parts">{{nav}}</nav></header>
+<main id="page"><div class="pg fallback">{{static}}</div></main>
+<p id="wait" hidden>Loading the latest figures</p>
+<div id="stage" role="region" aria-label="AI race exposure map: companies, funds and the contracts between them"><svg id="svg" aria-hidden="true"></svg><canvas id="dots" aria-hidden="true"></canvas><div id="lab"></div></div>
+<div id="sc" role="img" aria-label="Scale: circle area is money" style="display:none"><svg width="42" height="42" viewBox="-21 -21 42 42" aria-hidden="true"><circle id="scc" r="10" fill="#7DADCD"/></svg><span id="sct"></span></div>
+<div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button><button id="zf" class="fit" aria-label="Show the full map">Full</button></div>
+<section id="sheet" class="idle" aria-label="Details"><button id="grab" aria-label="Expand or shrink details"></button><div id="body" aria-live="polite"></div><div id="foot"><button id="pv">Previous</button><button id="nx" class="go">Next</button></div></section>
+<div id="scrim"></div><section id="card" role="dialog" aria-label="One lab"></section>
+{{scripts}}
+</body>
+</html>

@@ -1,0 +1,20 @@
+name: Check the figures
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The checker catches bad updates
+        run: node tools/test_check.js
+      - name: Every changed figure has a source, a date and a log entry
+        run: |
+          git worktree add ../live "origin/${{ github.base_ref }}"
+          if [ -f ../live/data/goal.json ]; then node tools/check.js ../live/data data; else echo "First version, nothing to compare with yet"; node tools/check.js data data; fi
+      - name: The built pages match the figures
+        run: node tools/build.js --verify

@@ -1,0 +1,15 @@
+{
+"openai": {"name":"OpenAI","node":"openai"},
+"anthropic": {"name":"Anthropic","node":"anthropic"},
+"google": {"name":"Google","node":"google"},
+"meta": {"name":"Meta","node":"meta"},
+"xai": {"name":"xAI","node":"spacex","of":"part of SpaceX"},
+"amazon": {"name":"Amazon","node":"amazon"},
+"moonshot": {"name":"Moonshot","cn":true},
+"tencent": {"name":"Tencent","node":"tencent","cn":true},
+"alibaba": {"name":"Alibaba","node":"alibaba","cn":true},
+"deepseek": {"name":"DeepSeek","cn":true},
+"zai": {"name":"Z.ai","node":"zai","cn":true},
+"mistral": {"name":"Mistral","of":"with Nvidia"},
+"thinking": {"name":"Thinking Machines"}
+}
