@@ -20,6 +20,7 @@ async def main():
             async def at(u): await pg.goto(base + u + "?still"); await W(450)
             # home: figures, movement, panels, back
             await pg.goto(base + "/"); await pg.wait_for_selector(".qa .num"); await W(300); n0 = await tx(".qa .num"); await W(2900); n1 = await tx(".qa .num"); ck(T + "home figure climbs, then lands", n0.replace("\n", "") != top + "%" and n1.replace("\n", "") == top + "%", (n0, n1))
+            if mob: ck(T + "money figure is today's before it moves", (await tx(".qb .num")).strip() == "$23.9tn", await tx(".qb .num"))
             await js("document.querySelector('.qb .smap').scrollIntoView({block:'center'})"); await W(700); m0 = await tx(".qb .num"); await W(4200); m1 = await tx(".qb .num"); ck(T + "home map grows to today's total", m1.strip() == "$23.9tn", (m0, m1))
             for q, path, want in ((".qa", "/frontier/", "Leaderboard"), (".qb", "/money/", None), (".qg", "/game/", "Race or slow"), (".qo", "/goal/", "No agreed finish line")):
                 await js("q=>document.querySelector(q+' h2').scrollIntoView({block:'center'})", q); await W(250); y = await js("document.scrollingElement.scrollTop"); await tap(q + " h2"); await W(800); ck(T + "panel opens " + path, await P() == path and (want is None or want in await tx("#page")), await P())

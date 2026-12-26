@@ -793,7 +793,7 @@ function smallMap(el, fig, moving) {
   DATA.nodes.filter(n => n.funds).forEach(n => { const q = P[n.id]; n.grid.forEach(g => { const X = (q.x + g[0]) * k + ox, Y = (q.b + g[1]) * k + oy; if (X > 2 && X < w - 2) gc.append(S("circle", { cx: f1(X), cy: f1(Y), r: f1(Math.max(1.2, DOT * .8 * k)), fill: n.id === "f_both" ? "#173F5C" : "#7DADCD" })); }); });
   const C = M.map(n => { const c = S("circle", { fill: COL[n.layer][0], cx: f1(P[n.id].x * k + ox) }); gc.append(c); const R = n.r * k, fs = Math.min(17, R * .46, R * 1.72 / tw(n.name)), t = fs >= (CARD ? 7 : 8.6) ? S("text", { x: f1(P[n.id].x * k + ox), y: f1(P[n.id].b * k + oy - R + fs * .34), "font-size": f1(fs), fill: n.layer === "racing" ? "#fff" : "#12324A", "letter-spacing": "-.015em" }) : null; if (t) { t.textContent = n.name; gt.append(t); } return { n, c, b: P[n.id].b * k + oy }; });
   const put1 = t => { C.forEach(({ n, c, b }) => { const v = worthAt(n, t), r = v ? U(v) * k : 0; c.setAttribute("r", f1(r)); c.setAttribute("cy", f1(b - r)); }); if (fig) fig.textContent = money(totAt(t)); gt.style.opacity = gl.style.opacity = t > 3.6 ? Math.min(1, (t - 3.6) / .4) : 0; };
-  if (!moving) { put1(4); return () => {}; } put1(0);
+  if (!moving) { put1(4); return () => {}; } put1(0); if (fig) fig.textContent = money(totAt(4)); /* the figure is today's until the circles start to grow */
   return () => { const T0 = performance.now(), D0 = 3400; let id; const run = t => { const u = Math.min(1, (t - T0) / D0), v = u * 4, i = Math.min(3, Math.floor(v)), f = v - i; put1(u < 1 ? i + f * f * (3 - 2 * f) : 4); if (u < 1 && el.isConnected) id = requestAnimationFrame(run); }; id = requestAnimationFrame(run); };
 }
 /* the game in small: four outcomes, and the way each lab would move */
