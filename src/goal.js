@@ -9,11 +9,14 @@ function goalNow() {
   return { next, gone, days: next && next.exact && daysTo(next.due) <= 99 ? daysTo(next.due) : null };
 }
 const goalFig = () => { const { next, days } = goalNow(); return !next ? String(GOAL.dates.filter(d => d.due).length) : days === 0 ? "Today" : days ? plural(days, "day", "days") : next.when; };
+/* dates that are in a publication's words and not the speaker's own */
+const VIA = { TIME26: "TIME" };
 const byWho = d => d.who + (d.of ? ", " + d.of : "");
 function goalSay() {
   const { next, gone, days } = goalNow(), n = gone.length, past = n ? `${cap(words(n))} ${n === 1 ? "date has" : "dates have"} already passed.` : GOAL.already;
   if (!next) return "dates were given for AGI or ASI, and all have passed.";
-  return (days === 0 ? `is the date ${next.who} gave for ${next.what}. ` : days ? `until the date ${next.who} gave for ${next.what}. ` : `is the next date given: ${next.what}, from ${next.who}. `) + past;
+  const via = VIA[next.src] ? `, as reported by ${VIA[next.src]}` : "";
+  return (days === 0 ? `is the date ${next.who} gave for ${next.what}${via}. ` : days ? `until the date ${next.who} gave for ${next.what}${via}. ` : `is the next date given: ${next.what}, from ${next.who}. `) + past;
 }
 /* every date on one line of time: from the day it was said to the day it falls due */
 function dueChart(el, fs) {

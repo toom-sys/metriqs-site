@@ -11,7 +11,7 @@ function cardView(x) {
   else if (l) { big = l.amt.length < 22 ? cap(l.amt) : ""; t = `${name(l.from)} ${verb(l)} ${name(l.to)}`; d = big ? STATUS[l.status] : cap(l.amt); }
   else if (s.mode === "map" || s.mode === "worth") { big = money(DATA.totals[4]); t = s.mode === "map" ? "The money behind AGI, drawn to scale" : m.t; d = `Up from ${money(DATA.totals[0])} at the end of 2022`; }
   else if (s.mode === "game") { t = "Race or slow"; d = "The game the AI labs are in"; }
-  else if (s.mode === "goal") { t = "When AGI was meant to arrive"; d = "Ten dates, each traced to where it was said"; }
+  else if (s.mode === "goal") { t = "The dates given for AGI"; d = `${cap(words(DATA.goal.dates.length))} of them, each traced to where it was said`; }
   else if (s.mode === "group" || s.mode === "level") d = "Part of the money map"; else if (s.mode === "story") d = "A story from the money map";
   /* the title takes the largest size that fits its column */
   const W0 = s.mode === "goal" ? 176 : 206, ws = t.split(" "), linesAt = F => { let c = 1, w = 0; ws.forEach(q => { const a = tw(q) * F * .97; if (w && w + a + F * .26 > W0) { c++; w = a; } else w += (w ? F * .26 : 0) + a; }); return c; }; let F = big ? 27 : 40; const room = big ? 122 : 176; while (F > 15 && (Math.max(...ws.map(q => tw(q) * F * .97)) > W0 || linesAt(F) * F * 1.04 > room)) F -= .5;

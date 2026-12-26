@@ -99,7 +99,7 @@ function metaOf(x) {
       const B = DATA.boards[s.board || DATA.meta.open], L = wTop(B.id); return { t: B.id === "puzzles" ? "How good the best AI models are now" : { overall: "Which AI model is best overall", tasks: "How long a task AI can finish", votes: "Which AI model people prefer" }[B.id], d: `${L.m} leads ${WB[B.id]} with ${wScore(B, L.v)}. ` + (B.id === "puzzles" ? "People score 100%. In June the best was " + wFirst(P).v + "%." : "The full leaderboard, and how the record has moved.") }; }
     case "map": return { t: `The money behind AGI: ${money(DATA.totals[4])}, drawn to scale`, d: `${DATA.nodes.filter(n => !n.funds).length} companies, 52 funds and ${DATA.links.length} contracts, stakes and guarantees between them. Pick one to see who it would hit.` };
     case "game": return { t: "Race or slow: the game the AI labs are in", d: "Two labs choose at the same moment. Move the levers and see when both would slow down, and when neither will." };
-    case "goal": return { t: "No agreed finish line: when AGI was meant to arrive", d: "The dates lab leaders have given for AGI and superintelligence, what each one means by it, and who says it is already here." };
+    case "goal": return { t: "No agreed finish line: the dates given for AGI", d: "The dates lab leaders have given for AGI and superintelligence, what each one means by it, and who says it is already here." };
     case "sources": return { t: "Sources and updates", d: `Every link, score and value on Metriqs with the document it came from. ${Object.keys(DATA.sources).length} sources.` };
     case "stories": return { t: "Stories from the money map", d: "Fourteen short stories about who depends on whom in the race to AGI." };
     case "worth": return { t: "What each company in the race is worth", d: `Value at the end of 2022, 2023, 2024, 2025 and on ${VDATE}.` };
@@ -745,11 +745,14 @@ function goalNow() {
   return { next, gone, days: next && next.exact && daysTo(next.due) <= 99 ? daysTo(next.due) : null };
 }
 const goalFig = () => { const { next, days } = goalNow(); return !next ? String(GOAL.dates.filter(d => d.due).length) : days === 0 ? "Today" : days ? plural(days, "day", "days") : next.when; };
+/* dates that are in a publication's words and not the speaker's own */
+const VIA = { TIME26: "TIME" };
 const byWho = d => d.who + (d.of ? ", " + d.of : "");
 function goalSay() {
   const { next, gone, days } = goalNow(), n = gone.length, past = n ? `${cap(words(n))} ${n === 1 ? "date has" : "dates have"} already passed.` : GOAL.already;
   if (!next) return "dates were given for AGI or ASI, and all have passed.";
-  return (days === 0 ? `is the date ${next.who} gave for ${next.what}. ` : days ? `until the date ${next.who} gave for ${next.what}. ` : `is the next date given: ${next.what}, from ${next.who}. `) + past;
+  const via = VIA[next.src] ? `, as reported by ${VIA[next.src]}` : "";
+  return (days === 0 ? `is the date ${next.who} gave for ${next.what}${via}. ` : days ? `until the date ${next.who} gave for ${next.what}${via}. ` : `is the next date given: ${next.what}, from ${next.who}. `) + past;
 }
 /* every date on one line of time: from the day it was said to the day it falls due */
 function dueChart(el, fs) {
@@ -811,7 +814,7 @@ function vHome(s, silent) {
       panel("qa", "frontier", "Frontier", num, `is the best AI score on ${P.test}, a set of puzzle games. People score 100%. In ${MONTH[mon(first.d)]} the best was ${fmt(P, first.v)}.`, plot, "Leaderboard"),
       panel("qb", "money", "Money", h("div", { cls: "num" }, mf), `is what ${DATA.group18.length} listed companies in the race are worth. At the end of 2022 it was ${money(DATA.totals[0])}.`, mapEl, "Open the map"),
       panel("qg", "game", "Game", h("div", { cls: "num" }, h("b", {}, R.length)), `new model record${R.length === 1 ? "" : "s"} since six companies signed an accord on ${dLong(G0.accord)}. It has no penalties.`, smallGame(), "Play it"),
-      panel("qo", "goal", "Goal", h("div", { cls: "num" }, h("b", { css: gf.length > 7 ? "font-size:.62em" : "" }, gf)), goalSay(), steps(true), "Every date given"),
+      panel("qo", "goal", "Goal", h("div", { cls: "num" }, h("b", { css: gf.length > 7 ? "--k:.62" : "" }, gf)), goalSay(), steps(true), "Every date given"),
       h("section", { cls: "ht" }, h("h2", {}, "What changed"), h("ul", {}, log.map(c => h("li", {}, h("time", { datetime: c.d }, dFull(c.d)), h("span", {}, c.t)))), link("sources", "ln2", "Sources and updates"))),
     h("div", { cls: "pg h2c" },
       h("section", {}, h("h2", {}, "If one failed, who would be hit"), h("p", { cls: "src" }, "Companies on the map with a contract, stake or guarantee that hangs on each one. Anthropic's count is high partly because its prospectus discloses more than private rivals have to. This does not predict that any of them will fail."), h("div", { cls: "hb" }, hits.map(([n, c]) => h("a", { href: urlOf("company-" + n.id), "data-go": "company-" + n.id }, h("span", {}, n.name), h("i", {}, h("u", { css: `width:${(c / mx * 100).toFixed(1)}%` })), h("b", {}, c))))),
@@ -837,7 +840,7 @@ function cardView(x) {
   else if (l) { big = l.amt.length < 22 ? cap(l.amt) : ""; t = `${name(l.from)} ${verb(l)} ${name(l.to)}`; d = big ? STATUS[l.status] : cap(l.amt); }
   else if (s.mode === "map" || s.mode === "worth") { big = money(DATA.totals[4]); t = s.mode === "map" ? "The money behind AGI, drawn to scale" : m.t; d = `Up from ${money(DATA.totals[0])} at the end of 2022`; }
   else if (s.mode === "game") { t = "Race or slow"; d = "The game the AI labs are in"; }
-  else if (s.mode === "goal") { t = "When AGI was meant to arrive"; d = "Ten dates, each traced to where it was said"; }
+  else if (s.mode === "goal") { t = "The dates given for AGI"; d = `${cap(words(DATA.goal.dates.length))} of them, each traced to where it was said`; }
   else if (s.mode === "group" || s.mode === "level") d = "Part of the money map"; else if (s.mode === "story") d = "A story from the money map";
   /* the title takes the largest size that fits its column */
   const W0 = s.mode === "goal" ? 176 : 206, ws = t.split(" "), linesAt = F => { let c = 1, w = 0; ws.forEach(q => { const a = tw(q) * F * .97; if (w && w + a + F * .26 > W0) { c++; w = a; } else w += (w ? F * .26 : 0) + a; }); return c; }; let F = big ? 27 : 40; const room = big ? 122 : 176; while (F > 15 && (Math.max(...ws.map(q => tw(q) * F * .97)) > W0 || linesAt(F) * F * 1.04 > room)) F -= .5;
