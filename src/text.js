@@ -35,7 +35,7 @@ function menuItems() {
 }
 const PV = { home: "lead", frontier: "stand", money: "flow", game: "board", goal: "dates" };
 function menuHtml(part) {
-  return `<ul>${menuItems().map(([a, n, d, pt, pto, subs]) => `<li data-menu="${a}"><a class="ml" href="${esc(HREF(a))}" data-go="${a}"${part === a ? ' aria-current="page"' : ""}><span>${n}</span><small>${d}</small></a><button class="dd" type="button" aria-expanded="false" aria-controls="m-${a}" aria-label="Show the ${n} menu"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><div class="drop" id="m-${a}"><a class="pv" href="${esc(HREF(pto))}" data-go="${pto}" tabindex="-1"><i class="pvf" data-pv="${PV[a]}"></i><b>${nb(pt)}</b><span>${d}</span></a><div class="dl">${subs.map(([to, t]) => arw(to, t)).join("")}</div></div></li>`).join("")}</ul>`;
+  return `<ul>${menuItems().map(([a, n, d, pt, pto, subs]) => `<li data-menu="${a}"><a class="ml" href="${esc(HREF(a))}" data-go="${a}"${part === a ? ' aria-current="page"' : ""}><span>${n}</span><small>${d}</small></a><button class="dd" type="button" aria-expanded="false" aria-controls="m-${a}" aria-label="${n}: show what is inside"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><div class="drop" id="m-${a}"><a class="pv" href="${esc(HREF(pto))}" data-go="${pto}" tabindex="-1"><i class="pvf" data-pv="${PV[a]}"></i><b>${nb(pt)}</b><span>${d}</span></a><div class="dl">${subs.map(([to, t]) => arw(to, t)).join("")}</div></div></li>`).join("")}</ul>`;
 }
 
 /* ---------- pieces ---------- */
