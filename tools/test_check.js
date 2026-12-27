@@ -34,6 +34,7 @@ run("new date goes to a person",["ASK","new or changed"],ed=>{ed("goal",g=>{g.da
 run("removed date goes to a person",["ASK","removed or replaced"],ed=>{ed("goal",g=>{g.dates.splice(2,1)});log(ed,["HASS"])});
 run("story with no source",["STOP","names no source"],ed=>{ed("news",n=>{n[1].src=[]});log(ed)});
 run("story with a source that does not exist",["STOP","is not in sources.json"],ed=>{ed("news",n=>{n[1].src=[["MADEUP",""]]});log(ed)});
+run("press report that is not marked as one",["STOP","set press to 1"],ed=>{ed("news",n=>{const q=n.find(x=>x.press&&x.id==="chip-bill");delete q.press});log(ed)});
 run("story dated in the future",["STOP","needs a real date"],ed=>{ed("news",n=>{n[1].d="2027-01-15"});log(ed)});
 run("story with a term nobody has explained",["STOP","is not in glossary.json"],ed=>{ed("news",n=>{n[1].what[0]+=" [[madeup|A word]]."});log(ed)});
 run("story with no game",["STOP",'"game" is empty'],ed=>{ed("news",n=>{n[1].game=[]});log(ed)});
