@@ -42,5 +42,7 @@ run("front page led by a story that is not there",["STOP","meta.lead"],ed=>{ed("
 run("deal that does not say what it is",["STOP","say what it is"],ed=>{ed("links",l=>{delete l[0].what});log(ed)});
 run("cloud credits on a contract",["STOP","only a stake"],ed=>{ed("links",l=>{l[0].cloud={src:"FTC25",loc:"p.1",t:"x"}});log(ed)});
 run("new story goes to a person",["ASK","new or changed"],ed=>{ed("news",n=>{n.push({...n[1],id:"another-story"})});log(ed)});
+/* the live site can be older than the stories: it must be compared with, not refused */
+{const L=path.join(os.tmpdir(),"metriqs-live");fs.rmSync(L,{recursive:true,force:true});fs.cpSync(S,L,{recursive:true});["news","glossary"].forEach(f=>fs.rmSync(`${L}/${f}.json`));const c=JSON.parse(fs.readFileSync(`${L}/changes.json`));fs.writeFileSync(`${L}/changes.json`,JSON.stringify(c.filter(x=>x.d!==c.map(y=>y.d).sort().pop())));let out;try{out=execFileSync("node",[path.join(__dirname,"check.js"),L,S,"2026-12-28"]).toString()}catch(e){out=e.stdout.toString()}const ok=out.split("\n")[0]==="ASK"&&/news .*new or changed/.test(out);if(!ok)bad++;console.log(ok?"ok   ":"WRONG","live site from before the stories  -> "+out.split("\n")[0]);fs.rmSync(L,{recursive:true,force:true})}
 console.log(bad?bad+" WRONG":"ALL CAUGHT");
 process.exit(bad?1:0);

@@ -4,9 +4,11 @@
 const fs = require("fs"), path = require("path"), [, , A, B, NOW] = process.argv;
 if (!A || !B) { console.log("node tools/check.js <live data folder> <new data folder> [today]"); process.exit(2); }
 const today = NOW || new Date().toISOString().slice(0, 10), stop = [], ask = [], NAMES = ["meta", "labs", "companies", "links", "sources", "stories", "map", "game", "goal", "claims", "changes", "news", "glossary"];
-const load = (dir, f) => { const p = path.join(dir, f + ".json"); if (!fs.existsSync(p)) { stop.push(`${f}.json is missing`); return null; } try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch (e) { stop.push(`${f}.json does not parse: ${e.message}`); return null; } };
-const all = dir => { const o = {}; NAMES.forEach(n => o[n] = load(dir, n)); o.boards = {}; ((o.meta || {}).boards || []).forEach(b => o.boards[b] = load(dir, "board-" + b)); return o; };
-const O = all(A), N = all(B); const done = () => { console.log(stop.length ? "STOP" : ask.length ? "ASK" : "PASS"); stop.forEach(s => console.log("  STOP  " + s)); ask.forEach(s => console.log("  ASK   " + s)); process.exit(stop.length ? 1 : 0); };
+/* files that came later: a live folder from before them counts as empty */
+const LATER = { news: [], glossary: {} };
+const load = (dir, f, live) => { const p = path.join(dir, f + ".json"); if (!fs.existsSync(p)) { if (live && LATER[f]) return LATER[f]; stop.push(`${f}.json is missing`); return null; } try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch (e) { stop.push(`${f}.json does not parse: ${e.message}`); return null; } };
+const all = (dir, live) => { const o = {}; NAMES.forEach(n => o[n] = load(dir, n, live)); o.boards = {}; ((o.meta || {}).boards || []).forEach(b => o.boards[b] = load(dir, "board-" + b)); return o; };
+const O = all(A, true), N = all(B); const done = () => { console.log(stop.length ? "STOP" : ask.length ? "ASK" : "PASS"); stop.forEach(s => console.log("  STOP  " + s)); ask.forEach(s => console.log("  ASK   " + s)); process.exit(stop.length ? 1 : 0); };
 if (stop.length) done();
 const iso = d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d)), past = d => iso(d) && d <= today, has = (k, w) => { if (!k || !N.sources[k]) stop.push(`${w}: source "${k}" is not in sources.json`); }, num = v => typeof v === "number" && isFinite(v), txt = (v, w) => { if (typeof v !== "string" || !v.trim()) stop.push(`${w}: empty`); };
 const pct = (a, b) => a ? Math.abs(b / a - 1) * 100 : 0, by = (a, k) => Object.fromEntries((a || []).map(x => [x[k], x]));
