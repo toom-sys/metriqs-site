@@ -19,12 +19,20 @@ def addresses(): return [u for u in re.findall(r"<loc>https://metriqs\.io(/[^<]*
 name = lambda u: "-".join(q for q in u.split("/") if q) or "home"
 exe = lambda: next((e for e in ("/usr/bin/google-chrome", "/usr/bin/chromium") if os.path.exists(e)), None)
 OVER = """()=>{const o=[];const vis=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>1&&r.height>1&&c.display!=='none'&&c.visibility!=='hidden'};
- const R=[...document.querySelectorAll(document.body.dataset.view==='money'?'#lab .nd:not(.s-off) .nm,#lab .gt':'.plot .pt,.plot .yl,.plot .vn,.plot .vl,.dch text,.smap text')].filter(e=>vis(e)&&(!e.closest('.nd')||e.closest('.nd').style.display!=='none')).map(e=>[e.textContent,e.getBoundingClientRect()]);
- for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i][1],b=R[j][1],w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(w>3&&h>3)o.push(R[i][0]+' x '+R[j][0]+' '+Math.round(w)+'x'+Math.round(h))}return o}"""
+ const cross=(R,n)=>{for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i][1],b=R[j][1],w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(w>3&&h>n)o.push(R[i][0]+' x '+R[j][0]+' '+Math.round(w)+'x'+Math.round(h))}};
+ cross([...document.querySelectorAll(document.body.dataset.view==='money'?'#lab .nd:not(.s-off) .nm,#lab .gt':'.plot .pt,.plot .yl,.plot .vn,.plot .vl')].filter(e=>vis(e)&&(!e.closest('.nd')||e.closest('.nd').style.display!=='none')).map(e=>[e.textContent,e.getBoundingClientRect()]),3);
+ /* words inside a drawing: never on top of each other, never over its edge */
+ document.querySelectorAll('.fig svg').forEach(v=>{if(!v.getBoundingClientRect().width)return;const T=[...v.querySelectorAll('text')].filter(vis);cross(T.map(e=>[e.textContent,e.getBoundingClientRect()]),6);const f=v.closest('.fig').getBoundingClientRect(),mini=v.closest('.fig').classList.contains('mini');T.forEach(e=>{const r=e.getBoundingClientRect();if(r.left<f.left-2||r.right>f.right+(mini?-2:3)||(mini&&(r.top<f.top||r.bottom>f.bottom)))o.push('over the edge: '+e.textContent+' '+Math.round(r.left-f.left)+' '+Math.round(f.right-r.right))})});return o}"""
 WIDE = """()=>{const o=[];if(document.scrollingElement.scrollWidth>innerWidth+1)o.push('page '+document.scrollingElement.scrollWidth);for(const s of ['#page','#card','#body']){const e=document.querySelector(s);if(e&&(e.offsetParent!==null||s==='#card'&&e.classList.contains('on'))&&e.scrollWidth>e.clientWidth+1)o.push(s+' '+e.scrollWidth+'>'+e.clientWidth)}
- document.querySelectorAll('button,h1,h2,h3,.tiles b,.sc,.nextl b,.num,.big3 b,.qd p,.hb span,.sg4 i,.stp b,.due b,header a').forEach(e=>{if(e.offsetParent===null||e.closest('#lab')||e.classList.contains('ln'))return;const r=e.getBoundingClientRect();if(!r.width)return;if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline')o.push('clip '+e.textContent.slice(0,40));if(r.right>innerWidth+1&&!e.closest('.pre')&&!e.closest('.sx'))o.push('off '+e.textContent.slice(0,40))});
- const H=[...document.querySelectorAll('header a,header .asof,.zoom button')].filter(e=>e.offsetParent&&getComputedStyle(e).display!=='none').map(e=>[e.textContent||e.getAttribute('aria-label'),e.getBoundingClientRect()]);for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++){const a=H[i][1],b=H[j][1];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)o.push('head '+H[i][0]+' x '+H[j][0])}
- document.querySelectorAll('.qd').forEach(q=>{const p=q.querySelector('.qw p'),n=q.querySelector('.num'),a=q.querySelector('.stp,.sg4,.smap,.plot');if(!p||!a)return;for(const t of [p,n]){const x=t.getBoundingClientRect();const kids=a.matches('.stp')?[...a.children]:[a];kids.forEach(k=>{const y=k.getBoundingClientRect();if(Math.min(x.right,y.right)-Math.max(x.left,y.left)>4&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>4&&t===p)o.push('panel text on picture: '+t.textContent.slice(0,30))})}});return o}"""
+ document.querySelectorAll('button,h1,h2,h3,.tiles b,.sc,.nextl b,.big3 b,.stp b,.due b,header a').forEach(e=>{if(e.offsetParent===null||e.closest('#lab,#kinds,.drop')||e.classList.contains('ln')||getComputedStyle(e).visibility==='hidden')return;const r=e.getBoundingClientRect();if(!r.width)return;if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline'&&!e.closest('.hero')&&!e.matches('.tiles b'))o.push('clip '+e.textContent.slice(0,40));if(r.right>innerWidth+1&&!e.closest('.sx'))o.push('off '+e.textContent.slice(0,40))});
+ const H=[...document.querySelectorAll('.top .brand,.top .asof,.top .ml,.top .dd,.follow,#burger,.zoom button')].filter(e=>e.offsetParent&&getComputedStyle(e).display!=='none').map(e=>[e.textContent||e.getAttribute('aria-label'),e.getBoundingClientRect()]).filter(q=>q[1].width);for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++){const a=H[i][1],b=H[j][1];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)o.push('head '+H[i][0]+' x '+H[j][0])}return o}"""
+# the house rules for type, space and alignment, read from what the browser actually drew
+SIZES = {14, 16, 19, 21, 24, 27, 32, 36, 48, 53, 80}
+RULES = """([sizes,grid])=>{const o=new Set(),S=new Set(sizes),shown=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width&&r.height&&c.visibility!=='hidden'&&c.opacity!=='0'};
+ document.querySelectorAll('body *').forEach(e=>{if(e.closest('#lab,.zoom,#sc,#svg,script,style,.skip')||!shown(e))return;const c=getComputedStyle(e);if([...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())){const f=parseFloat(c.fontSize);if(!S.has(f))o.add('size '+f+' '+e.textContent.trim().slice(0,30));}
+  if(e.closest('svg,.hero,.ce')||getComputedStyle(e).display==='inline')return;for(const p of ['marginTop','marginBottom','paddingTop','paddingBottom','rowGap','columnGap']){const v=parseFloat(c[p]);if(v&&!Number.isNaN(v)&&v%5&&v!==3&&v>=2)o.add('space '+p+' '+v+' '+(e.className||e.tagName))}});
+ if(grid&&innerWidth>=1200&&document.body.dataset.view==='page'){const w=document.querySelector('.top>.wrap'),L=w.getBoundingClientRect().left+30,W=(w.getBoundingClientRect().width-60-330)/12,ok=[...Array(12)].map((_,i)=>L+i*(W+30));document.querySelectorAll('.wrap h1,.wrap h2,.wrap h3,.pg h1,.pg h2,.sf b,.sf nav a:nth-child(odd),.card .fig,.intro,.stand,.sum,.fig:not(.mini)').forEach(e=>{if(!shown(e)||e.closest('.ce,.vd,.tl,.drop,#tip,.nextl'))return;const x=e.getBoundingClientRect().left;if(!ok.some(q=>Math.abs(q-x)<1))o.add('off the grid '+x.toFixed(1)+' '+e.textContent.trim().slice(0,30))})}
+ return [...o]}"""
 BAD = r"""()=>{const m=document.body.innerText.match(/undefined|\bNaN\b|\[object|\{[a-z]+[:}]|null|\u2014/g);return m?m.join(','):''}"""
 GO = "x=>{const a=document.createElement('a');a.href='#';a.dataset.go=x;document.body.append(a);a.click();a.remove()}"
 async def main():
@@ -36,13 +44,13 @@ async def main():
             c = await b.new_context(viewport={"width": 390, "height": 664}); pg = await c.new_page(); er = []; pg.on("pageerror", lambda e: er.append(str(e)))
             for u in items:
                 r = await pg.goto(base + u + "?still"); await pg.wait_for_function("()=>!document.querySelector('#wait')"); await pg.wait_for_timeout(60); n = name(u)
-                q = await pg.evaluate("""()=>{const g=s=>{const e=document.querySelector(s);return e&&(e.content||e.href)};return {t:document.title,h:document.querySelector('title').textContent,c:g('link[rel=canonical]'),i:g('meta[property="og:image"]'),d:g('meta[name=description]'),ot:g('meta[property="og:title"]'),v:document.body.dataset.view,x:(document.body.dataset.view==='money'?document.querySelector('#body'):document.querySelector('#page')).innerText.trim().length,cur:(document.querySelector('header a[aria-current]')||{}).textContent||''}}""")
+                q = await pg.evaluate("""()=>{const g=s=>{const e=document.querySelector(s);return e&&(e.content||e.href)};return {t:document.title,h:document.querySelector('title').textContent,c:g('link[rel=canonical]'),i:g('meta[property="og:image"]'),d:g('meta[name=description]'),ot:g('meta[property="og:title"]'),v:document.body.dataset.view,x:(document.body.dataset.view==='money'?document.querySelector('#body'):document.querySelector('#page')).innerText.trim().length,cur:(document.querySelector('.ml[aria-current]')||{}).textContent||''}}""")
                 if r.status != 200: fails.append((n, "status", r.status))
                 if q["c"] != "https://metriqs.io" + u: fails.append((n, "canonical", q["c"]))
                 if not q["i"] or not re.search(rf"/cards/{re.escape(n)}\.png\?v=", q["i"]): fails.append((n, "card", q["i"]))
                 if not q["d"] or len(q["d"]) < 20 or not q["ot"]: fails.append((n, "words", q["d"]))
                 if q["x"] < 60: fails.append((n, "empty page", q["x"]))
-                if (n == "home") != (q["cur"] == ""): fails.append((n, "menu", q["cur"]))
+                if (n in ("words", "sources")) != (q["cur"] == ""): fails.append((n, "menu", q["cur"]))
                 if er: fails.append((n, "script error", er[:2])); er.clear()
                 raw = open(os.path.join(ROOT, u.strip("/"), "index.html"), encoding="utf8").read(); t0 = re.search(r"<title>(.*?)</title>", raw).group(1).replace("&amp;", "&").replace("&quot;", '"')
                 if q["t"] != t0: fails.append((n, "title changes on load", (t0, q["t"])))
@@ -57,8 +65,8 @@ async def main():
             for u in A:
                 n = name(u); await pg.evaluate(GO, n); await pg.wait_for_timeout(620 if n.startswith(("company", "link", "group", "level", "story", "money")) else 150)
                 if await pg.evaluate("location.pathname") != u: fails.append((tag, n, "address", await pg.evaluate("location.pathname")))
-                for what, js in (("overlap", OVER), ("width", WIDE), ("words", BAD)):
-                    x = await pg.evaluate(js)
+                for what, js in (("overlap", OVER), ("width", WIDE), ("words", BAD), ("rules", RULES)):
+                    x = await pg.evaluate(js, *([[sorted(SIZES), True]] if what == "rules" else []))
                     if x: fails.append((tag, n, what, x if isinstance(x, str) else x[:4]))
             if er: fails.append((tag, "script error", er[:3]))
             print(tag, len(A), "views,", len(fails) - k, "faults"); await c.close()

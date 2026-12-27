@@ -110,5 +110,19 @@
 "OAIRES":{"name":"OpenAI, research acceleration inside OpenAI","date":"6 Sept 2026","url":"https://openai.com/index/research-acceleration-view-inside-openai/"},
 "HASS":{"name":"Fast Company interview with Demis Hassabis","date":"22 May 2026","url":"https://www.fastcompany.com/91544235/demis-hassabis-google-io-2026"},
 "SBG24":{"name":"SoftBank Group Report 2024, CEO message","date":"21 June 2024","url":"https://group.softbank/en/ir/financials/annual_reports/2024/message/son"},
-"SURVEY":{"name":"Thousands of AI Authors on the Future of AI","date":"5 Jan 2024","url":"https://arxiv.org/abs/2401.02843"}
+"SURVEY":{"name":"Thousands of AI Authors on the Future of AI","date":"5 Jan 2024","url":"https://arxiv.org/abs/2401.02843"},
+"OAIEIM":{"name":"OpenAI, report on the EIM1 incident","date":"20 Dec 2026, updated 23 Dec","url":"https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/"},
+"OAIVOY":{"name":"OpenAI, Introducing OpenAI Voyager and GPT-Ada","date":"21 Dec 2026","url":"https://community.openai.com/t/introducing-openai-voyager-and-gpt-ada/1444596"},
+"ANTOPUS":{"name":"Anthropic, Introducing Claude Opus 5.6 and Claude Sonnet 5.6","date":"21 Dec 2026","url":"https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"},
+"ANTPILOT":{"name":"Anthropic, Piloting a speed limit on AI self-improvement","date":"21 Dec 2026","url":"https://anthropic.com/news/piloting-a-speed-limit"},
+"TNWCHIP":{"name":"The Next Web, press report","date":"25 Dec 2026","url":"https://thenextweb.com/news/trump-sign-chip-export-bill-up-to-president-china"},
+"GOVNY":{"name":"Governor of New York, statement on the data center law","date":"24 Dec 2026","url":"https://www.governor.ny.gov/news/governor-hochul-signs-nations-strongest-data-center-protections-law"},
+"SPNV":{"name":"S&P Global Ratings, notice on Nvidia","date":"22 Dec 2026","url":"https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3679945"},
+"TNWNS":{"name":"The Next Web, press report","date":"10 Dec 2026","url":"https://thenextweb.com/news/nscale-monarch-campus-pause-anthropic-anyscale-deal-ends"},
+"TNWSB":{"name":"The Next Web, press report","date":"25 Dec 2026","url":"https://thenextweb.com/news/sb-energy-ipo-pause-softbank-ohio-data-centre"},
+"TNWNY":{"name":"The Next Web, press report","date":"25 Dec 2026","url":"https://thenextweb.com/news/new-york-data-centre-freeze-law-hochul-36-megawatts"},
+"TECHISP":{"name":"TECHi, press report","date":"23 Dec 2026","url":"https://www.techi.com/nvidia-credit-rating-sp-downgrade-debt-trigger/"},
+"SULAT":{"name":"Sulat, press report","date":"24 Dec 2026","url":"https://news.sulat.com/2026/12/24/nvidia-frontier-models/"},
+"FMF":{"name":"Frontier Model Forum announcement","date":"21 Dec 2026","url":"https://www.frontiermodelforum.org/updates/announcement-nvidia-and-spacexsi-join-the-frontier-model-forum/"},
+"FTC25":{"name":"US Federal Trade Commission staff report on AI partnerships","date":"Jan 2025","url":"https://www.ftc.gov/system/files/ftc_gov/pdf/p246201_aipartnerships6breport_redacted.pdf"}
 }

@@ -32,5 +32,14 @@ run("date due before it was said",["STOP","due before it was said"],ed=>{ed("goa
 run("date with no due day",["STOP","needs the day it falls due"],ed=>{ed("goal",g=>{delete g.dates[5].due});log(ed)});
 run("new date goes to a person",["ASK","new or changed"],ed=>{ed("goal",g=>{g.dates.push({who:"Someone",of:"Google",node:"google",said:"2026-12-27",due:"2029-12-31",when:"2029",what:"AGI",t:"Said 2029.",src:"HASS",s:"Someone",k:"AGI"})});log(ed,["HASS"])});
 run("removed date goes to a person",["ASK","removed or replaced"],ed=>{ed("goal",g=>{g.dates.splice(2,1)});log(ed,["HASS"])});
+run("story with no source",["STOP","names no source"],ed=>{ed("news",n=>{n[1].src=[]});log(ed)});
+run("story with a source that does not exist",["STOP","is not in sources.json"],ed=>{ed("news",n=>{n[1].src=[["MADEUP",""]]});log(ed)});
+run("story dated in the future",["STOP","needs a real date"],ed=>{ed("news",n=>{n[1].d="2027-01-15"});log(ed)});
+run("story with a term nobody has explained",["STOP","is not in glossary.json"],ed=>{ed("news",n=>{n[1].what[0]+=" [[madeup|A word]]."});log(ed)});
+run("story with no game",["STOP",'"game" is empty'],ed=>{ed("news",n=>{n[1].game=[]});log(ed)});
+run("front page led by a story that is not there",["STOP","meta.lead"],ed=>{ed("news",n=>{n[1].title+="."});log(ed);ed("meta",m=>{m.lead="nothing"})});
+run("deal that does not say what it is",["STOP","say what it is"],ed=>{ed("links",l=>{delete l[0].what});log(ed)});
+run("cloud credits on a contract",["STOP","only a stake"],ed=>{ed("links",l=>{l[0].cloud={src:"FTC25",loc:"p.1",t:"x"}});log(ed)});
+run("new story goes to a person",["ASK","new or changed"],ed=>{ed("news",n=>{n.push({...n[1],id:"another-story"})});log(ed)});
 console.log(bad?bad+" WRONG":"ALL CAUGHT");
 process.exit(bad?1:0);

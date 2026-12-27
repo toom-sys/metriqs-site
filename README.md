@@ -1,6 +1,6 @@
 # metriqs.io
 
-The race to AGI, measured. How good the AI models are, who pays for them, and why it is hard to slow down. Every figure names its source.
+News and analysis on the race to AGI: what happened, how it fits the big picture, and the game behind it. Behind the news sit the model rankings, a map of the money, and the dates people have given for AGI. Every figure names its source.
 
 Live at [metriqs.io](https://metriqs.io). Woodland Atlas is at [/woodlands/](https://metriqs.io/woodlands/), synced from `toom-sys/woodland-atlas`.
 
@@ -9,9 +9,10 @@ Live at [metriqs.io](https://metriqs.io). Woodland Atlas is at [/woodlands/](htt
 | Folder | What it holds |
 |---|---|
 | `data/` | Every figure, date, source and sentence about them. An update changes these files and nothing else by hand. |
-| `src/` | The code and the look. |
+| `src/` | The code and the look. `style.css` opens with the type and spacing scales. Use those and nothing in between. |
 | `tools/` | The builder, the checker, the preview cards and the tests. |
-| `assets/`, `cards/`, and the folders named after pages (`frontier/`, `money/`, `company/` and so on) | Built files. Never edit them by hand. |
+| `assets/fonts/` | The two typefaces, Besley and Schibsted Grotesk, trimmed to the letters the site uses, with their open licences. |
+| The rest of `assets/`, `cards/`, and the folders named after pages (`news/`, `money/`, `company/` and so on) | Built files. Never edit them by hand. |
 | `woodlands/` | Woodland Atlas. The builder does not touch it. |
 
 GitHub Pages serves this repository as it is, so whatever is on `main` is live.
