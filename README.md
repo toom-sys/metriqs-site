@@ -28,6 +28,8 @@ node tools/build.js                    build the site
 node tools/build.js --verify           fail if the built files are out of date
 node tools/check.js <live data> data   check an update against what is live
 node tools/test_check.js               test the checker itself
+node tools/import.js <race.json>       take in what the daily news run found
+node tools/test_import.js              test the importer with good and bad finds
 python3 tools/cards.py                 redraw the preview cards (needs playwright, Pillow and Chrome)
 python3 tools/test_site.py             open every address at seven screen sizes
 python3 tools/test_taps.py             use the site the way a person would

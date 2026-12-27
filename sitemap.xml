@@ -1,6 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://metriqs.io/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/table/layers/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/table/backers/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/table/neoclouds/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/table/default/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/table/contagion/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/seat/openai/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/seat/microsoft/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/seat/oracle/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/seat/nvidia/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/seat/amazon/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/seat/google/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/seat/spacex/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/seat/meta/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/seat/anthropic/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/fold/openai/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/fold/microsoft/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/fold/oracle/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/fold/nvidia/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/fold/amazon/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/fold/google/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/fold/spacex/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/fold/meta/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/fold/anthropic/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://metriqs.io/news/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://metriqs.io/news/paused-saturday/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://metriqs.io/news/ohio-listing/</loc><lastmod>2026-12-27</lastmod></url>
@@ -171,4 +194,5 @@
 <url><loc>https://metriqs.io/link/59/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://metriqs.io/link/60/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://metriqs.io/link/61/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://metriqs.io/link/62/</loc><lastmod>2026-12-27</lastmod></url>
 </urlset>

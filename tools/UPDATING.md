@@ -6,9 +6,10 @@ The site draws whatever is in `data/`. Change those files, never the built ones.
 
 | File | What it holds |
 |---|---|
+| `table.json` | The front page: nine chairs, six questions, five cards each. See "The table" below. |
 | `news.json` | The stories, a few lines each. See "A story" below. |
 | `glossary.json` | The words with an explainer. `t` is the term, `x` the meaning in plain words, `fig` a small drawing from the list at the end of `src/figs.js`, `to` a page that shows it at work. |
-| `meta.json` | `asOf`: date shown at the top. `lead`: the story that leads the front page. `ads`: `true` opens the spaces kept for adverts. `values`: date of the market values. `open`: board shown first. `boards`: the boards, in order. |
+| `meta.json` | `asOf`: date shown at the top. `lead`: the story shown first in the News menu. `ads`: `true` opens the spaces kept for adverts. `values`: date of the market values. `open`: board shown first. `boards`: the boards, in order. |
 | `board-puzzles.json` | ARC-AGI-3, standard score in percent. `own` is the score with the maker's own memory tools. |
 | `board-overall.json` | Epoch Capabilities Index. `lo` and `hi` are the 90% range. `tests` is how many benchmarks the model has been through. |
 | `board-tasks.json` | METR time horizon, 50% success, in minutes. |
@@ -25,6 +26,22 @@ Words such as `{w:nvidia}`, `{tot:4}`, `{date}` and `{chg:nvidia:3}` are filled 
 
 Dates are YYYY-MM-DD. Apart from the stories, each file keeps one record on a line.
 
+## The table
+
+The front page answers one question: who is winning the race to AGI, and can they pay for it? Six smaller questions make up the answer, one for each view.
+
+| Part | What it holds |
+|---|---|
+| `seats` | One chair for each player. `hand` has the five cards: `own`, `soon` (coming), `rent` or `none`, with a line of words, a source and the place in it. `cash` is what it has to hand. `cover` is how it pays: `ratio` (cash the business brought in, and what it spent on building, over the same months), `bill` (for a lab that rents) or `none` (no accounts). `rating` is S&P's grade. |
+| `desk`, `neo` | The six neoclouds and a line on each. |
+| `views` | The questions. `h` is the headline, `p` the words beside the table, `post` the words for X, `key` what the figures on the name plates mean. |
+| `next` | Dates to come. A date that has passed drops off by itself. |
+| `ladder` | S&P's record of how many companies with each grade defaulted within ten years. |
+
+The headline on who is winning is written by the scores, so it changes by itself. The other five are fixed words that make a claim. When a figure moves and a claim stops being true, `build.js` stops and says which line to rewrite.
+
+Cash and building come from the cash flow statement in each company's filing. Read both figures for the same months, and change `when` with them. Never compare one player's three months with another's nine without saying so.
+
 ## A story
 
 | Part | What goes in it |
@@ -35,16 +52,35 @@ Dates are YYYY-MM-DD. Apart from the stories, each file keeps one record on a li
 | `what` | What happened. Facts only, each one in a source listed under `src`. Say "reported" when it comes from the press, and set `press` to 1. |
 | `big` | How it feeds the big picture: who is ahead, who pays, what gets built. |
 | `game` | The game theory behind it or caused by it. This part is opinion, and the page says so. |
+| `view`, `seat` | Which of the six questions it moves, and whose chair. |
+| `was`, `now` | For a figure that changed, such as a credit grade. |
+| `post` | The words for X: 255 characters at most, no links, tags or account names. The page adds its address. |
 | `key` | The term from game theory that explains it best. |
 | `fig` | The drawing, from the list in `src/figs.js`. `bars` fits any story that comes down to sizes: put the rows in `bars`, each with words (`t`), the figure in words (`n`) and the number (`v`). Never set unlike figures side by side without saying what each one is. |
 | `nodes` | The companies in it, by their id. |
-| `lead` | Three short parts for the front page. Only the story named in `meta.lead` needs them. |
+| `lead` | No longer used. |
+
+A story can be short. It then has `what`, `view`, `post` and a source, and leaves out `big`, `game`, `key`, `tag` and `fig`. The page draws the table for it.
 
 Put `[[key|words]]` round the first use of a hard word and it gets its explainer. Write for someone who has never read about any of this: short sentences, common words, no figure without its unit.
 
 Order on the page is by date, newest first. A story marked `next` is about a date still to come. Rewrite it once that date has passed.
 
 A date that has passed needs no edit. The site marks it as passed on the day and moves on to the next one.
+
+## The daily news run
+
+A Grok routine looks for news twice a day and saves what it finds as `race.json` in the public queue. A second routine opens each source again and marks each item confirmed or rejected. Nothing in that file is trusted.
+
+`.github/workflows/race.yml` then runs `tools/import.js`. It takes an item only when all of these hold: the checker confirmed it, the source is on the list in `import.js`, the event is less than ten days old, every figure in the headline and the post is also in the text, and the words are plain. A press source is always named as press. The rest is left out, with the reason.
+
+What it takes goes into a pull request, with the source, the words for X and the links to use after merging. A person merges it. Closing it drops those items for good.
+
+It never types in cash, building or company values. When results come out it opens an issue instead, and a person or Claude reads the filing. It does the same when a new figure makes a headline untrue.
+
+`state.json` is written by the build. It says what the site already knows, so the news run can tell what is new.
+
+GitHub stops a timed job after 60 days with no change to the repository. Any merge starts the count again.
 
 ## The order of work
 
@@ -56,7 +92,7 @@ A date that has passed needs no edit. The site marks it as passed on the day and
    - ASK: list these in the pull request, so a person sees them before merging.
    - PASS: the figures are in order.
 5. Run `node tools/build.js`, then `python3 tools/cards.py`, then `node tools/build.js` again so the pages pick up the new cards.
-6. Run `python3 tools/test_site.py 390x664`.
+6. Run `python3 tools/test_site.py 390x664` and `python3 tools/test_taps.py 390x700`.
 7. Open a pull request. A person merges it. Nothing goes live any other way.
 
 Never guess, fill a gap, or carry a figure over from a site that copies another.

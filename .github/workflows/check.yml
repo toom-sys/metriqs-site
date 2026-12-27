@@ -11,7 +11,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: The checker catches bad updates
-        run: node tools/test_check.js
+        run: node tools/test_check.js && node tools/test_import.js
       - name: Every changed figure has a source, a date and a log entry
         run: |
           git worktree add ../live "origin/${{ github.base_ref }}"

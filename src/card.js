@@ -1,10 +1,15 @@
 /* ---------- preview cards: the picture X and other sites show beside a link. Only drawn when tools/cards.py asks for them ---------- */
 const labBoard = l => DATA.meta.boards.map(BD).find(B => B.id !== "votes" && B.rank.some(r => r.lab === l)) || BD("votes");
 function cardView(x) {
-  const s = parse(x), m = metaOf(x), n = s.mode === "company" && byId[s.id], l = s.mode === "link" && byN[s.n], q0 = s.mode === "news" && s.id ? newsBy[s.id] : s.mode === "home" ? LEAD : null, P = BD(s.board || DATA.meta.open), art = h("div", { cls: "ca" });
+  const s = parse(x), m = metaOf(x), n = s.mode === "company" && byId[s.id], l = s.mode === "link" && byN[s.n], q0 = s.mode === "news" && s.id ? newsBy[s.id] : null, P = BD(s.board || DATA.meta.open), art = h("div", { cls: "ca" });
+  if (s.mode === "home") {
+    const v = viewBy[s.view || TB.front.view], c1 = s.seat && seatBy[s.seat], t = c1 ? ANSWER[v.id](c1).h : viewH(v), W1 = 330, room = c1 && v.id !== "contagion" ? 96 : 168; let F = 36; while (F > 18 && evenT(t, W1, F).length * F * 1.1 > room) F -= 1;
+    document.body.classList.add("cardm"); page.replaceChildren(); document.body.append(h("div", { cls: "cv tcard" + (c1 && v.id !== "contagion" ? " withh" : "") }, h("div", { cls: "felt", id: "felt" }), h("div", { cls: "tct" }, h("div", { cls: "cb" }, $(".brand svg").cloneNode(true), "Metriqs"), h("p", {}, c1 ? `${c1.boss}, ${coName(c1.id)}` : v.q), h("strong", { css: `font-size:${F}px` }, evenT(t, W1, F).map((l, i) => [i ? h("br") : null, l])))));
+    buildT(); TS.view = v.id; TS.seat = s.seat || ""; TS.rot = seatIx(s.seat || TB.front.seat || SEATS[0].id); paintT(); return;
+  }
   document.body.classList.add("cardm"); const onMap = !PAGES[s.mode]; document.body.classList.toggle("onmap", onMap);
   let big = "", t = m.t, d = "";
-  if (q0) { t = q0.title; d = s.mode === "home" ? "News and analysis on the race to AGI" : q0.when; }
+  if (q0) { t = q0.title; d = q0.when; }
   else if (s.mode === "news") { t = "The race to AGI: what happened, and why"; }
   else if (s.mode === "words") { t = "The words of the AI race, in plain English"; }
   else if (s.mode === "flows") { t = "Money in, money out"; d = "Who funds OpenAI and Anthropic, and who they pay"; }

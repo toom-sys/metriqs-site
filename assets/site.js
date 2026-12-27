@@ -78,17 +78,18 @@ const verb = l => l.supply ? "buys from" : l.type === "covers" ? (l.from === "ma
 const STATUS = { signed: "Signed", held: "Stake held", conditional: "Signed, conditional", statement: "Company statement", announced: "Announced" };
 
 /* Addresses. Every view has a plain name, such as company-nvidia. On metriqs.io that becomes /company/nvidia/. In a private preview it sits after the #. */
-const addrOf = s => s.mode === "company" ? "company-" + s.id : s.mode === "link" ? "link-" + s.n : s.mode === "group" ? "group-" + s.id : s.mode === "level" ? "level-" + s.id : s.mode === "story" ? "story-" + DATA.stories[s.i].id : s.mode === "map" ? "money" : s.mode === "news" ? (s.id ? "news-" + s.id : "news") : s.mode === "help" ? "reading" : s.mode === "frontier" ? (s.lab ? "lab-" + s.lab : s.board && s.board !== DATA.meta.open ? "frontier-" + s.board : "frontier") : s.mode;
+const addrOf = s => s.mode === "home" ? (s.seat ? (s.view === "contagion" ? "fold-" : "seat-") + s.seat : s.view && s.view !== DATA.table.front.view ? "table-" + s.view : "home") : s.mode === "company" ? "company-" + s.id : s.mode === "link" ? "link-" + s.n : s.mode === "group" ? "group-" + s.id : s.mode === "level" ? "level-" + s.id : s.mode === "story" ? "story-" + DATA.stories[s.i].id : s.mode === "map" ? "money" : s.mode === "news" ? (s.id ? "news-" + s.id : "news") : s.mode === "help" ? "reading" : s.mode === "frontier" ? (s.lab ? "lab-" + s.lab : s.board && s.board !== DATA.meta.open ? "frontier-" + s.board : "frontier") : s.mode;
 /* the reverse. An unknown name opens the home page. */
 function parse(x) {
   const j = x.indexOf("-"), a = j < 0 ? x : x.slice(0, j), b = j < 0 ? "" : x.slice(j + 1);
   if (a === "company" && byId[b]) return { mode: "company", id: b }; if (a === "link" && byN[b]) return { mode: "link", n: +b }; if (a === "group" && DATA.groups[b]) return { mode: "group", id: b }; if (a === "level" && DATA.tiers.some(t => t[0] === b)) return { mode: "level", id: b };
   if (a === "story") { const i = DATA.stories.findIndex(s => s.id === b); if (i >= 0) return { mode: "story", i }; } if (a === "lab" && DATA.labs[b]) return { mode: "frontier", lab: b }; if (a === "frontier" && (!b || DATA.boards[b])) return { mode: "frontier", board: b || DATA.meta.open };
   if (a === "news" && b && DATA.news.some(n => n.id === b)) return { mode: "news", id: b };
+  if (a === "table" && DATA.table.views.some(v => v.id === b)) return { mode: "home", view: b }; if (a === "seat" && DATA.table.seats.some(q => q.id === b)) return { mode: "home", seat: b }; if (a === "fold" && DATA.table.seats.some(q => q.id === b)) return { mode: "home", view: "contagion", seat: b };
   if (!b) { if (a === "money") return { mode: "map" }; if (a === "reading") return { mode: "help" }; if (["news", "words", "flows", "stories", "worth", "game", "goal", "sources"].includes(a)) return { mode: a }; } return { mode: "home" };
 }
 /* every address the site has, the main pages first */
-const allAddrs = () => ["home", "news", ...DATA.news.map(n => "news-" + n.id), "flows", "words", "frontier", ...DATA.meta.boards.filter(b => b !== DATA.meta.open).map(b => "frontier-" + b), "money", "game", "goal", "sources", "stories", "worth", "reading", ...DATA.tiers.map(t => "level-" + t[0]), ...Object.keys(DATA.groups).map(g => "group-" + g), ...DATA.nodes.map(n => "company-" + n.id), ...DATA.stories.map(s => "story-" + s.id), ...Object.keys(DATA.labs).map(l => "lab-" + l), ...DATA.links.map(l => "link-" + l.n)];
+const allAddrs = () => ["home", ...DATA.table.views.filter(v => v.id !== DATA.table.front.view).map(v => "table-" + v.id), ...DATA.table.seats.map(q => "seat-" + q.id), ...DATA.table.seats.map(q => "fold-" + q.id), "news", ...DATA.news.map(n => "news-" + n.id), "flows", "words", "frontier", ...DATA.meta.boards.filter(b => b !== DATA.meta.open).map(b => "frontier-" + b), "money", "game", "goal", "sources", "stories", "worth", "reading", ...DATA.tiers.map(t => "level-" + t[0]), ...Object.keys(DATA.groups).map(g => "group-" + g), ...DATA.nodes.map(n => "company-" + n.id), ...DATA.stories.map(s => "story-" + s.id), ...Object.keys(DATA.labs).map(l => "lab-" + l), ...DATA.links.map(l => "link-" + l.n)];
 const pathOf = x => x === "home" ? "/" : "/" + x.replace("-", "/") + "/";
 
 /* The title and one-line description of every address: used in the browser tab, in search results and on preview cards. */
@@ -102,7 +103,10 @@ const wVerb = l => l.supply ? "buys from" : l.type === "covers" ? (l.from === "m
 function metaOf(x) {
   const s = parse(x), P = DATA.boards.puzzles, T = wTop("puzzles"), nm = i => byId[i].name;
   switch (s.mode) {
-    case "home": return { t: "The race to AGI: what happened, and the game behind it", d: "News and analysis on the race to build AGI. What just happened, how it fits the big picture, and why nobody slows down first." };
+    case "home": { const T = DATA.table, v = T.views.find(q => q.id === (s.view || T.front.view)), c = s.seat && T.seats.find(q => q.id === s.seat);
+      if (c && s.view === "contagion") return { t: `If ${coName(c.id)} folded, who would feel it?`, d: seatPost(c, "contagion") };
+      if (c) return { t: `${chairT(c)}: ${coName(c.id)} in the race to AGI`, d: seatPost(c, "closest") };
+      return s.view ? { t: v.q.replace(/\?$/, "") + "? The race to AGI, as a poker table", d: viewH(v) } : { t: "Who is winning the race to AGI, and can they pay for it?", d: `The race as a poker table: ${T.seats.length} players, their hands and their money. ${viewH(v)}` }; }
     case "news": { const n = s.id && DATA.news.find(q => q.id === s.id); return n ? { t: n.title, d: n.sum } : { t: "All stories", d: "Every Metriqs story on the race to AGI, newest first: what happened, how it fits, and the game behind it." }; }
     case "words": return { t: "Every term, in plain words", d: "Compute, equity, cloud credits, the prisoner's dilemma and more: the words of the AI race, each explained in a sentence or two." };
     case "flows": return { t: "Money in, money out: who funds the AI labs, and who they pay", d: "Equity, compute and cloud credits, drawn to one scale. Who has bought a share of OpenAI and Anthropic, and what the two labs have promised to pay." };
@@ -124,7 +128,7 @@ function metaOf(x) {
     case "link": { const l = byN[s.n]; return { t: `${nm(l.from)} ${wVerb(l)} ${nm(l.to)}: ${l.amt}`, d: wCut(l.fact, 200) }; }
   }
 }
-const titleOf = x => x === "home" ? "Metriqs: news and analysis on the race to AGI" : metaOf(x).t + " | Metriqs";
+const titleOf = x => x === "home" ? "Metriqs: who is winning the race to AGI, and can they pay for it?" : metaOf(x).t + " | Metriqs";
 
 /* The words and markup of the news pages. Used twice: when the site is built, so every story is real text in the page, and in the browser. No drawing here. */
 let HREF = x => pathOf(x);
@@ -154,38 +158,71 @@ const bestOf = id => DATA.boards[id].rows.slice().sort((a, b) => b.v - a.v)[0];
 function menuItems() {
   const p = bestOf("puzzles"), o = bestOf("overall"), t = bestOf("tasks"), v = bestOf("votes"), rest = newest.filter(n => n !== LEAD && !n.next).slice(0, 3);
   return [
-    ["home", "News", "What just happened, and why", LEAD.title, "news-" + LEAD.id, [...rest.map(n => ["news-" + n.id, n.title]), ["news", "All stories"]]],
+    ["home", "The table", "Who leads, and can they pay", viewH(viewBy[TB.front.view]), "home", TB.views.map(q => [q.id === TB.front.view ? "home" : "table-" + q.id, q.q])],
+    ["news", "News", "What just happened, and why", LEAD.title, "news-" + LEAD.id, [...rest.map(n => ["news-" + n.id, n.title]), ["news", "All stories"]]],
     ["frontier", "Models", "Who has the best AI today", `${DATA.labs[o.lab].name} leads the all-round test`, "frontier-overall", [["frontier", `Puzzle games: ${wScore(DATA.boards.puzzles, p.v)}`], ["frontier-overall", `All-round: ${wScore(DATA.boards.overall, o.v)}`], ["frontier-tasks", `Long tasks: ${wScore(DATA.boards.tasks, t.v)}`], ["frontier-votes", `People's votes: ${wScore(DATA.boards.votes, v.v)}`]]],
     ["money", "Money", "Who pays whom", "Money in, money out", "flows", [["money", "The full money map"], ["worth", "What each company is worth"], ["group-neoclouds", "Neoclouds, up close"], ["stories", "Fourteen stories in the money"]]],
     ["game", "The game", "Why nobody slows down first", "Race or slow", "game", [["game", "Play it yourself"], ["story-exit", "Who can walk away"], ["story-both", "Who backs both labs"], ["story-china", "China runs its own track"]]],
     ["goal", "The goal", "When AGI is meant to arrive", "Ten dates, one line", "goal", [["goal", "Every date given"], ["story-contract", "When AGI left the contract"], ["words", "Every term, in plain words"]]],
   ];
 }
-const PV = { home: "lead", frontier: "stand", money: "flow", game: "board", goal: "dates" };
+const PV = { home: "table", news: "lead", frontier: "stand", money: "flow", game: "board", goal: "dates" };
 function menuHtml(part) {
   return `<ul>${menuItems().map(([a, n, d, pt, pto, subs]) => `<li data-menu="${a}"><a class="ml" href="${esc(HREF(a))}" data-go="${a}"${part === a ? ' aria-current="page"' : ""}><span>${n}</span><small>${d}</small></a><button class="dd" type="button" aria-expanded="false" aria-controls="m-${a}" aria-label="${n}: show what is inside"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><div class="drop" id="m-${a}"><a class="pv" href="${esc(HREF(pto))}" data-go="${pto}" tabindex="-1"><i class="pvf" data-pv="${PV[a]}"></i><b>${nb(pt)}</b><span>${d}</span></a><div class="dl">${subs.map(([to, t]) => arw(to, t)).join("")}</div></div></li>`).join("")}</ul>`;
 }
 
 /* ---------- pieces ---------- */
-const cardHtml = n => `<article class="card"><a href="${esc(HREF("news-" + n.id))}" data-go="news-${n.id}">${fig(n.fig, n.id, "mini")}<p class="when">${whenOf(n)}</p><h3>${nb(n.title)}</h3><p>${esc(n.sum)}</p></a></article>`;
-const item = n => `<article class="item"><a href="${esc(HREF("news-" + n.id))}" data-go="news-${n.id}"><p class="when">${whenOf(n)}</p><h3>${nb(n.title)}</h3><p>${esc(n.sum)}</p></a></article>`;
+/* the day, the question it moved, and the figure that changed */
+const dateRow = n => `<p class="when">${n.view ? `<b>${viewBy[n.view].tab}</b>` : ""}${whenOf(n)}${n.now ? `<em>${n.was ? `<s>${esc(n.was)}</s> ` : ""}${esc(n.now)}</em>` : ""}</p>`;
+const cardHtml = n => `<article class="card"><a href="${esc(HREF("news-" + n.id))}" data-go="news-${n.id}">${fig(n.fig || "table", n.id, "mini")}${dateRow(n)}<h3>${nb(n.title)}</h3><p>${esc(n.sum)}</p></a></article>`;
+const item = n => `<article class="item"><a href="${esc(HREF("news-" + n.id))}" data-go="news-${n.id}">${dateRow(n)}<h3>${nb(n.title)}</h3><p>${esc(n.sum)}</p></a></article>`;
 /* space for an advert. Nothing is drawn, and no space is taken, until meta.ads is switched on */
 const slot = k => DATA.meta.ads ? `<aside class="slot slot-${k}" aria-label="Advertisement"><span>Advertisement</span></aside>` : "";
 /* a headline: each sentence on its own line, each word ready to rise */
 const words1 = t => { let i = 0; return t.split(/(?<=[.?!]) /).map(s => `<span class="sn">${s.split(" ").map(w => `<span class="w" style="--i:${i++}"><span>${esc(w)}</span></span>`).join(" ")}</span>`).join(" "); };
-const footHtml = () => `<footer class="sf"><div><b>Metriqs</b><p>News and analysis on the race to AGI: what happened, how it fits, and the game behind it. Free to read. This is not investment advice, and it does not predict that any company will fail.</p><p>Built with Claude, which is made by Anthropic, one of the companies we cover.</p></div><nav aria-label="More">${[["news", "All stories"], ["words", "Every term, explained"], ["sources", "Sources and updates"], ["reading", "How to read the map"], ["worth", "Company values"]].map(([a, t]) => lk(a, t)).join("")}<a href="https://x.com/t_p_cameron" rel="me noopener" target="_blank">Follow on X</a></nav></footer>`;
+const footHtml = () => `<footer class="sf"><div><b>Metriqs</b><p>Who is winning the race to AGI, and can they pay for it? The players, the money and the risk, each figure traced to its source. Free to read. This is not investment advice, and it does not predict that any company will fail.</p><p>Built with Claude, which is made by Anthropic, one of the companies we cover.</p></div><nav aria-label="More">${[["news", "All stories"], ["words", "Every term, explained"], ["sources", "Sources and updates"], ["reading", "How to read the map"], ["worth", "Company values"]].map(([a, t]) => lk(a, t)).join("")}<a href="https://x.com/t_p_cameron" rel="me noopener" target="_blank">Follow on X</a></nav></footer>`;
 
+/* ---------- the table: six questions, nine chairs ---------- */
+const tableTo = v => v === TB.front.view ? "home" : "table-" + v;
+const tabsHtml = v => `<nav class="tabs" aria-label="Questions about the table"><ul>${TB.views.map(q => `<li><a href="${esc(HREF(tableTo(q.id)))}" data-go="${tableTo(q.id)}" data-view="${q.id}"${q.id === v ? ' aria-current="true"' : ""}>${q.tab}</a></li>`).join("")}</ul></nav>`;
+const srcLine = a => a.map(([k, l]) => cite(k, l)).join("; ");
+/* what goes on X: the words, and the address that carries the picture */
+const xText = (x, v) => { const s = parse(x), n = s.mode === "news" && s.id && newsBy[s.id]; return n ? n.post || n.title : s.seat ? seatPost(seatBy[s.seat], v || s.view || TB.front.view) : live1(viewBy[s.view || TB.front.view].post); };
+const xLink = (x, v) => `https://x.com/intent/post?text=${encodeURIComponent(xText(x, v) + "\n\n")}&url=${encodeURIComponent("https://metriqs.io" + pathOf(x))}`;
+const shareHtml = (x, v) => `<div class="shr"><a class="x" href="${esc(xLink(x, v))}" target="_blank" rel="noopener">Post on X</a><button class="x" type="button" data-pic="${x}"${v ? ` data-v="${v}"` : ""}>Share the picture</button></div>`;
+const rowHtml = r => `<li${r.kind ? ` class="k-${r.kind}"` : ""}><div class="ra"><span>${esc(r.a)}</span>${r.tag ? `<strong class="tg t-${r.tag}">${esc(r.v)}</strong>` : r.v ? `<strong>${esc(r.v)}</strong>` : ""}</div><p>${esc(r.t)}${r.s ? ` <a class="sr" href="${esc(DATA.sources[r.s.k].url)}" target="_blank" rel="noopener" title="${esc(DATA.sources[r.s.k].name + ", " + DATA.sources[r.s.k].date + (r.s.loc ? ". " + r.s.loc : ""))}">${esc(DATA.sources[r.s.k].name.replace(/, quarter to .*$/, "").replace(/^S&P Global Ratings, .*$/, "S&P").replace(/ final prospectus \(424B4\)/, " prospectus").replace(/, press report/, " (press)"))}</a>` : ""}</p></li>`;
+const ladderHtml = () => { const on = g => [...SEATS.filter(s => s.rating && gradeRow(s.rating.g)[0] === g).map(s => coName(s.id)), ...TB.desk.filter(i => TB.neo[i].rating && gradeRow(TB.neo[i].rating.g)[0] === g).map(coName)]; return `<div class="lad"><h3>What a grade has meant</h3><p>Of every 100 companies with each S&amp;P grade, how many defaulted within ten years. This is history from 1981 to 2024, not a forecast.</p><ol>${TB.ladder.rows.map(([g, v]) => `<li><b>${g}</b><i><u style="width:${Math.max(1, v / 50.43 * 100).toFixed(1)}%"></u></i><span>${v < 1 ? "under 1" : Math.round(v)}</span><small>${esc(on(g).join(", "))}</small></li>`).join("")}</ol><p class="note">${cite(TB.ladder.src, TB.ladder.loc)}.</p></div>`; };
+const deskHtml = () => `<div class="desk"><h3>The six on our map</h3><ul>${TB.desk.map(i => { const q = TB.neo[i], n = byId[i]; return `<li><div class="ra"><span>${lk("company-" + i, esc(n.name))}</span><strong>${n.v ? money(n.v) : ""}</strong></div><p>${esc(q.t)}${q.rating ? ` S&amp;P grades it ${esc(q.rating.g)}.` : ""} <a class="sr" href="${esc(DATA.sources[q.src].url)}" target="_blank" rel="noopener">${esc(DATA.sources[q.src].name.replace(/, quarter to .*$/, "").replace(/ final prospectus \(424B4\)/, " prospectus").replace(/, press report/, " (press)"))}</a></p></li>`; }).join("")}</ul></div>`;
+const lastFor = v => { const n = newest.find(n => !n.next && n.view === v.id); return n ? `<a class="lm" href="${esc(HREF("news-" + n.id))}" data-go="news-${n.id}"><small>Last move, ${dNews(n.d)}</small><b>${esc(n.title)}</b></a>` : ""; };
+function tableAnswer(v) {
+  return `${v.p.map(p => `<p>${rich(live1(p))}</p>`).join("")}${lastFor(v)}${v.id === "default" ? ladderHtml() : v.id === "neoclouds" ? deskHtml() : ""}${v.note ? `<p class="note">${esc(v.note)}</p>` : ""}<p class="note">Sources: ${srcLine(v.src)}.</p><div class="pl1">${v.to.map(([a, t]) => arw(a, t)).join("")}</div>`;
+}
+const lastMove = i => { const n = newest.find(n => !n.next && (n.seat === i || n.nodes[0] === i)); return n ? `<a class="lm" href="${esc(HREF("news-" + n.id))}" data-go="news-${n.id}"><small>Latest news, ${dNews(n.d)}</small><b>${esc(n.title)}</b></a>` : ""; };
+const seatAnswer = (s, v) => { const a = askOf(s, v.id); return `<ul class="rows">${a.rows.map(rowHtml).join("")}</ul>${a.more ? `<p>${esc(a.more)}</p>` : ""}${a.note ? `<p class="note">${esc(a.note)}</p>` : ""}`; };
+/* the words beside the table. A built page for one chair holds all six answers, so it reads without scripts */
+function panelHtml(s, all) {
+  const v = viewBy[s.view || TB.front.view], c = s.seat && seatBy[s.seat]; if (!c) return tableAnswer(v);
+  const body = all ? TB.views.map(q => `<h3>${esc(q.q)}</h3><p><b>${esc(askOf(c, q.id).h)}</b></p>${seatAnswer(c, q)}`).join("") : seatAnswer(c, v);
+  return `<div class="ch"><h2>${esc(chairT(c))}</h2><a class="bk1" href="${esc(HREF(tableTo(v.id)))}" data-go="${tableTo(v.id)}" data-view="${v.id}">Whole table</a></div>${body}${lastMove(c.id)}<div class="pl1">${arw("company-" + c.id, `${coName(c.id)} on the money map`)}${c.lab ? arw("lab-" + c.lab, `All of ${DATA.labs[c.lab].name}'s models`) : ""}</div>`;
+}
+const keyHtml = (v, seat) => `Tap a player to take their chair. ${esc(seat && v.key2 || v.key)} <span class="nb"><i class="k1"></i>a layer it owns</span> <span class="nb"><i class="k2"></i>$${TB.chip}bn of cash</span>`;
+const shareNowHtml = s => { const v = s.view || TB.front.view; return shareHtml(s.seat ? addrOf({ mode: "home", view: v, seat: s.seat }) : tableTo(v), v); };
+const topQ = s => s.seat ? `${esc(viewBy[s.view || TB.front.view].q)} <b>${esc(seatBy[s.seat].boss)}, ${esc(coName(s.seat))}</b>` : esc(viewBy[s.view || TB.front.view].q), topH = s => s.seat ? askOf(seatBy[s.seat], s.view || TB.front.view).h : viewH(viewBy[s.view || TB.front.view]);
+function tableHtml(s, all) {
+  return `<section class="tbl" id="tbl">${tabsHtml(s.view || TB.front.view)}<div class="tgr wrap"><div class="tside"><header class="tq" aria-live="polite"><p class="q" id="tq">${topQ(s)}</p><h1 class="hero" id="th">${words1(topH(s))}</h1></header><div class="felt" id="felt"></div><p class="tk" id="tk">${keyHtml(viewBy[s.view || TB.front.view], s.seat)}</p><div id="tshr">${shareNowHtml(s)}</div></div><div class="panel" id="panel">${panelHtml(s, all)}</div></div></section>`;
+}
 /* ---------- front page ---------- */
-function homeHtml() {
-  const L = LEAD, rest = newest.filter(n => n !== L), next = rest.filter(n => !n.next), first = next.slice(0, 3), more = [...next.slice(3, coming ? 5 : 6), ...(coming ? [coming] : [])];
-  const T = DATA.stories, pick = ["circle", "guarantors", "exit"].map(i => T.find(s => s.id === i)).filter(Boolean);
-  return `<div class="home"><section class="lead"><div class="wrap lt"><p class="when">${esc(L.when)}</p><h1 class="hero">${words1(L.title)}</h1><div class="ls"><p class="stand">${esc(L.sum)}</p>${arw("news-" + L.id, "Read the full story", "btn")}</div></div>
-<div class="band"><div class="wrap">${fig(L.fig, L.id, "live")}</div></div>
-<div class="wrap three"><section><h2>What happened</h2><p>${rich(L.lead.what)}</p></section><section><h2>The big picture</h2><p>${rich(L.lead.big)}</p></section><section><h2>The game</h2><p>${rich(L.lead.game)}</p></section></div></section>
-${slot("a")}<section class="wrap sec"><div class="sh"><h2>Latest</h2>${arw("news", "All stories")}</div><div class="cards">${first.map(cardHtml).join("")}</div><div class="items">${more.map(item).join("")}</div></section>
-<section class="sec deep"><div class="wrap"><div class="sh"><h2>Money in, money out</h2>${arw("flows", "How it works")}</div><p class="intro">Investors buy a share of the two big labs. The labs then promise far larger sums for computing, often to the same companies.</p>${fig("flow", "", "live")}</div></section>
-${slot("b")}<section class="wrap sec duo"><div><div class="sh"><h2>Who is ahead</h2>${arw("frontier-overall", "All models")}</div><p class="intro">${rich(standSay())}</p>${fig("stand")}</div><div><div class="sh"><h2>When AGI is due</h2>${arw("goal", "Every date")}</div><p class="intro">The dates people have given, each on their own meaning of the word. We make no forecast.</p>${fig("dates")}</div></section>
-<section class="wrap sec"><div class="sh"><h2>The story so far</h2>${arw("stories", "All fourteen")}</div><p class="intro">How the race is paid for, in short pieces that light up the map.</p><div class="items">${pick.map(s => `<article class="item"><a href="${esc(HREF("story-" + s.id))}" data-go="story-${s.id}"><h3>${esc(s.title)}</h3><p>${esc(s.read.match(/^[^.]+\.(?: [^.]+\.)?/)[0])}</p></a></article>`).join("")}</div></section>
+const nextWhen = n => n.when || dNews(n.d);
+const nextHtml = () => `<section class="wrap sec nx"><div class="sh"><h2>Next cards</h2></div><p class="intro">Dates already in the calendar. Each one can move the table.</p><ol>${TB.next.filter(n => n.d >= DATA.meta.asOf).map(n => { const w = n.when ? [n.when.split(" ").pop().slice(0, 3), n.when.replace(/ ?\w+$/, "")] : [MONTH[+n.d.slice(5, 7) - 1].slice(0, 3), String(+n.d.slice(8))]; return `<li data-due="${n.d}"><a href="${esc(HREF(n.to))}" data-go="${n.to}"><i class="dcd" aria-hidden="true">${w[1] && /^\d/.test(w[1]) ? `<b>${w[1]}</b><span>${w[0]}</span>` : `<b class="sm">${w[0]}</b>`}</i><div><p class="when">${esc(nextWhen(n))}</p><h3>${esc(n.t)}</h3><p>${esc(n.x)}</p></div></a></li>`; }).join("")}</ol></section>`;
+const sixHtml = () => `<section class="wrap sec six"><div class="sh"><h2>The table in six lines</h2></div><ol>${TB.views.map(v => `<li><a href="${esc(HREF(tableTo(v.id)))}" data-go="${tableTo(v.id)}" data-view="${v.id}"><small>${esc(v.q)}</small><b>${esc(viewH(v))}</b></a></li>`).join("")}</ol></section>`;
+const deepTile = (to, f, t, x) => `<article class="card"><a href="${esc(HREF(to))}" data-go="${to}">${fig(f, "", "mini")}<h3>${t}</h3><p>${x}</p></a></article>`;
+function homeHtml(s, all) {
+  s = s || {}; const rest = newest.filter(n => !n.next);
+  return `<div class="home">${tableHtml(s, all)}
+${sixHtml()}
+${slot("a")}<section class="wrap sec" id="moves"><div class="sh"><h2 id="mvh">Latest moves</h2>${arw("news", "All stories")}</div><div class="cards">${rest.slice(0, 3).map(cardHtml).join("")}</div><div class="items">${rest.slice(3, 6).map(item).join("")}</div></section>
+${nextHtml()}
+${slot("b")}<section class="wrap sec"><div class="sh"><h2>Go deeper</h2></div><div class="cards four">${deepTile("flows", "flow", "Money in, money out", "Who bought a share of the two leaders, and who the leaders have promised to pay.")}${deepTile("frontier", "stand", "Every model, ranked", "Four tests, and how the record has moved on each.")}${deepTile("game", "board", "Race or slow", "Why nobody slows down first. Change the rules and see.")}${deepTile("goal", "dates", "When AGI is due", "Ten dates, each on the speaker's own meaning of the word.")}</div></section>
 <div class="wrap">${footHtml()}</div></div>`;
 }
 /* the two leading labs, in a sentence */
@@ -196,9 +233,9 @@ function standSay() { const [a, b] = ranks(), n = r => DATA.labs[r.lab].name, ti
 function storyHtml(n) {
   const i = newest.indexOf(n), others = newest.filter(m => m !== n), nx = [...others.slice(Math.max(0, i), i + 3), ...others].slice(0, 3), G = DATA.glossary[n.key], co = n.nodes.map(k => byId[k]).filter(Boolean);
   return `<article class="story"><header class="wrap"><p class="when">${esc(n.when)}</p><h1>${nb(n.title)}</h1><p class="stand">${esc(n.sum)}</p></header>
-<div class="band"><div class="wrap">${fig(n.fig, n.id, "live")}</div></div>
-<div class="wrap cols"><div class="text"><section><h2>What happened</h2>${paras(n.what)}</section><section><h2>The big picture</h2>${paras(n.big)}</section>${slot("c")}<section class="ga1"><h2>The game</h2><p class="note">Our own reading, not a sourced fact.</p>${paras(n.game)}</section></div>
-<aside><h2>In this story</h2><ul class="who">${co.map(c => `<li>${lk("company-" + c.id, `<b>${esc(c.name)}</b><span>${c.v ? money(c.v) : ""}</span>`)}</li>`).join("")}</ul><h2>Sources</h2><ul class="srcs">${n.src.map(([k, l]) => `<li>${cite(k, l)}</li>`).join("")}</ul>${n.press ? "<p class=\"note\">Some of this comes from press reports, and we say so where it does. The money map only changes when a company or a regulator puts the figure in writing.</p>" : ""}${n.nodes.includes("anthropic") ? "<p class=\"note\">Metriqs is built with Claude, which Anthropic makes.</p>" : ""}<button class="x" type="button" data-share>Share this story</button></aside></div>
+<div class="band"><div class="wrap">${fig(n.fig || "table", n.id, "live")}</div></div>
+<div class="wrap cols"><div class="text"><section><h2>What happened</h2>${paras(n.what)}</section>${n.big ? `<section><h2>The big picture</h2>${paras(n.big)}</section>` : ""}${n.view ? `<section class="qv"><h2>What it moves</h2><p>${arw(tableTo(n.view), viewBy[n.view].q)}</p></section>` : ""}${slot("c")}${n.game ? `<section class="ga1"><h2>The game</h2><p class="note">Our own reading, not a sourced fact.</p>${paras(n.game)}</section>` : ""}</div>
+<aside><h2>In this story</h2><ul class="who">${co.map(c => `<li>${lk("company-" + c.id, `<b>${esc(c.name)}</b><span>${c.v ? money(c.v) : ""}</span>`)}</li>`).join("")}</ul><h2>Sources</h2><ul class="srcs">${n.src.map(([k, l]) => `<li>${cite(k, l)}</li>`).join("")}</ul>${n.press ? "<p class=\"note\">Some of this comes from press reports, and we say so where it does. The money map only changes when a company or a regulator puts the figure in writing.</p>" : ""}${n.nodes.includes("anthropic") ? "<p class=\"note\">Metriqs is built with Claude, which Anthropic makes.</p>" : ""}${shareHtml("news-" + n.id)}</aside></div>
 <section class="wrap sec"><div class="sh"><h2>More stories</h2>${arw("news", "All stories")}</div><div class="cards">${nx.map(cardHtml).join("")}</div></section><div class="wrap">${footHtml()}</div></article>`;
 }
 /* ---------- every story ---------- */
@@ -231,6 +268,116 @@ function loopers() {
   const amtIn = (l, i) => l.v ? `${i ? "" : "put "}${money(l.v)} into ${nm(l.to)}` : /%/.test(l.amt) ? `owns ${l.amt} of ${nm(l.to)}` : `is a named investor in ${nm(l.to)}`, amtOut = l => l.v ? `${nm(l.from)} has promised it ${l.amt.replace(/^\$38\.0bn \+ \$100\.0bn$/, "$138bn").replace("over $20.0bn if all is bought", "over $20bn, if it buys everything")}` : `${nm(l.from)} has signed for ${l.amt}`;
   return ids.map(i => ({ id: i, v: Math.max(...out.filter(l => l.to === i).map(l => l.v || 0)), t: `${nm(i)} ${say1(inn.filter(l => l.from === i).map(amtIn))}. ${out.filter(l => l.to === i).sort((a, b) => LABS2.indexOf(b.from) < LABS2.indexOf(a.from) ? 1 : -1).map(amtOut).join(". ")}.` })).sort((a, b) => b.v - a.v);
 }
+
+/* The table in words: who sits where, what each one holds, and the answer to every question from every chair.
+   Used twice, like text.js: when the site is built and in the browser. All figures come from data/table.json, or are worked out from the money map and the boards. */
+const TB = DATA.table, SEATS = TB.seats, seatBy = {}, viewBy = {}; SEATS.forEach(s => seatBy[s.id] = s); TB.views.forEach(v => viewBy[v.id] = v);
+const coName = i => byId[i].name, days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5), W1 = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], wd = n => W1[n] || String(n), up1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+const plur = (n, a, b) => `${wd(n)} ${n === 1 ? a : b || a + "s"}`;
+/* the best score of each lab, and how long ago the front of the race stood there */
+const IDX = DATA.boards.overall, bestOfLab = l => IDX.rows.filter(r => r.lab === l).sort((a, b) => b.v - a.v)[0], topRow = IDX.rows.slice().sort((a, b) => b.v - a.v)[0];
+const inRange = (r, v) => r.lo != null && v >= r.lo && v <= r.hi;
+/* level: each one's score sits inside the other's margin of error */
+const levelWith = (a, b) => inRange(a, b.v) && inRange(b, a.v);
+const passedBy = l => { const r = bestOfLab(l); return IDX.rows.filter(q => q.lab !== l && q.v >= r.v).sort((a, b) => a.d < b.d ? -1 : 1)[0]; };
+const behind = l => { const r = bestOfLab(l); if (!r) return null; if (r === topRow || levelWith(r, topRow)) return 0; return Math.max(1, days(passedBy(l).d, IDX.asOf)); };
+const ago = d => d < 60 ? plur(Math.max(1, Math.round(d / 7)), "week") : plur(Math.round(d / 30.44), "month");
+const hitN = i => Object.keys(cascade(i).direct).length;
+const labSeats = () => SEATS.filter(s => s.lab && bestOfLab(s.lab)).sort((a, b) => bestOfLab(b.lab).v - bestOfLab(a.lab).v);
+/* the front of the race, in words. It follows the scores by itself, whoever leads */
+function frontSay(k) {
+  const L = labSeats(), F = L.filter(s => behind(s.lab) === 0), B = L.filter(s => behind(s.lab) > 0), nx = B[0], R = B.slice(1), nm = s => coName(s.id), best = s => bestOfLab(s.lab), sc = s => String(Math.round(best(s).v)), lvl = F.length > 1 ? `${wJoin(F.map(nm))} are level` : `${nm(F[0])} is in front`, back = nx ? ` ${nm(nx)} is ${ago(behind(nx.lab))} back.` : "";
+  const D = R.map(s => behind(s.lab)), lo = Math.min(...D), hi = Math.max(...D), m = d => wd(Math.round(d / 30.44)), rest = R.length ? ` ${wJoin(R.map(nm))} ${R.length === 1 ? "is" : "are"} ${m(lo) === m(hi) || lo < 60 ? (lo === hi || m(lo) === m(hi) ? ago(hi) : `${ago(lo)} to ${ago(hi)}`) : `${m(lo)} to ${m(hi)} months`} back.` : "";
+  if (k === "h") return lvl + "." + back;
+  if (k === "post") return `${F.length > 1 ? `${lvl} at the front of the AI race: ${F.map(sc).join(" v ")} on Epoch's index, inside each other's margin of error` : `${nm(F[0])} leads the AI race, with ${sc(F[0])} on Epoch's index`}.${back}${rest}`;
+  return `On [[epoch|Epoch's index]], which blends more than fifty tests, ${nm(F[0])}'s best model scores ${sc(F[0])}${F.length > 1 ? ` and ${wJoin(F.slice(1).map(s => `${nm(s)}'s ${sc(s)}`))}. Each score sits inside the other's margin of error, so call it a tie` : ""}.${nx ? ` ${nm(nx)} scores ${sc(nx)}${best(nx).hi != null && best(nx).hi >= Math.min(...F.map(s => best(s).lo == null ? best(s).v : best(s).lo)) ? ", and its range still overlaps theirs" : ""}. The front was there ${ago(behind(nx.lab))} ago.` : ""}${rest}`;
+}
+/* the next date given for AGI that has not passed */
+function dueSay() { const d = DATA.goal.dates.filter(d => d.due && d.due >= DATA.meta.asOf).sort((a, b) => a.due < b.due ? -1 : 1)[0]; return d ? `The next one to fall due is ${d.s}'s, ${/^End /.test(d.when) ? "at the end " + d.when.slice(4) : /^\d/.test(d.when) || /^[A-Z][a-z]+ \d{4}$/.test(d.when) && !/^Early/.test(d.when) ? "in " + d.when : "in " + d.when.charAt(0).toLowerCase() + d.when.slice(1)}.` : ""; }
+/* figures inside a sentence: {front:h} is the headline on the race, {due} the next AGI date, {hit:id} the names tied to a company */
+const live1 = t => String(t).replace(/\{(due|front:\w+|hit:\w+)\}/g, (_, q) => { const [a, k] = q.split(":"); return a === "due" ? dueSay() : a === "front" ? frontSay(k) : String(hitN(k)); });
+const cents = v => v >= 1 ? "$" + v.toFixed(2) : Math.round(v * 100) + "c", centsSay = v => v >= 1 ? "$" + v.toFixed(2) : Math.round(v * 100) + " cents";
+const ratioOf = s => s.cover.k === "ratio" ? s.cover.in / s.cover.out : null;
+const cardsOf = s => TB.layers.filter(l => s.hand[l.id][0] === "own").length;
+/* the share of companies with this grade that defaulted within ten years, from S&P's own count */
+const gradeRow = g => { const k = g.replace(/[+-]/g, ""); return TB.ladder.rows.find(r => r[0] === k || (k.startsWith("CCC") && r[0].startsWith("CCC"))); };
+const inTen = p => p < 1 ? "fewer than one in a hundred" : p < 1.5 ? "about one in a hundred" : p < 8 ? `about ${wd(Math.round(p))} in a hundred` : p < 15 ? "about one in ten" : p < 30 ? "about one in five" : "about one in two";
+const eqOf = i => DATA.links.filter(l => l.what === "equity" && l.from === i), eqIn = i => DATA.links.filter(l => l.what === "equity" && l.to === i), LEADERS = ["openai", "anthropic"];
+const deskOf = i => DATA.links.filter(l => (l.from === i && TB.desk.includes(l.to)) || (l.to === i && TB.desk.includes(l.from)));
+const srcA = (k, loc) => ({ k, loc });
+
+/* one answer: a headline, then rows of [label, words, figure, tag, source] */
+const ANSWER = {
+  closest(s) {
+    const c = coName(s.id), said = DATA.goal.dates.filter(d => d.node === s.id).map(d => ({ a: d.now ? "AGI" : "Date given", v: d.when, t: `${d.who}, ${d.now ? "on" : "for"} ${d.what}. ${d.t}`, s: srcA(d.src, d.loc) }));
+    if (!s.lab || !bestOfLab(s.lab)) return { h: s.closeH, rows: [{ a: "Its role", t: s.close[0], s: srcA(s.close[1], s.close[2]) }, ...said] };
+    const r = bestOfLab(s.lab), b = behind(s.lab), two = labSeats(), p = b ? passedBy(s.lab) : null, pz = DATA.boards.puzzles.rows.filter(q => q.lab === s.lab).sort((x, y) => y.v - x.v)[0];
+    return { h: b ? `${c} is ${ago(b)} behind the front.` : r === topRow && !levelWith(r, bestOfLab(two[1].lab)) ? `${c} is in front, by ${Math.round(r.v) - Math.round(bestOfLab(two[1].lab).v)} points.` : `${c} is level with ${coName(two[r === topRow ? 1 : 0].id)} at the front.`,
+      rows: [{ a: "Best model", v: String(Math.round(r.v)), t: `${r.m}, on Epoch's index.${b ? ` ${DATA.labs[p.lab].name} was already there on ${longDate(p.d).replace(/ \d{4}$/, "")}, with ${p.m}.` : r.lo ? ` The true figure is likely between ${Math.round(r.lo)} and ${Math.round(r.hi)}.` : ""}`, s: srcA("EPOCH", "read " + longDate(IDX.asOf)) }, pz && { a: "New puzzles", v: wScore(DATA.boards.puzzles, pz.v), t: `${pz.m}, on games it has never seen. People clear them all.`, s: srcA("ARC3") }, ...said].filter(Boolean) };
+  },
+  layers(s) {
+    const n = cardsOf(s), soon = TB.layers.filter(l => s.hand[l.id][0] === "soon").length;
+    return { h: `${coName(s.id)} holds ${n === 5 ? "all five cards" : `${wd(n)} of the five cards`}${soon ? `, with ${wd(soon)} on the way` : ""}.`, rows: TB.layers.map(l => { const [k, t, src, loc] = s.hand[l.id]; return { a: l.n, tag: k, v: TB.held[k][0], t, s: srcA(src, loc) }; }) };
+  },
+  backers(s) {
+    const own = eqOf(s.id), row = (l, i) => ({ a: coName(i), v: l.v ? money(l.v) : /%/.test(l.amt) ? l.amt : "", t: l.fact + (l.cloud ? " Much of a stake like this has had to be spent on the investor's own cloud." : ""), s: srcA(l.src, l.loc), kind: kindOf(l) });
+    if (LEADERS.includes(s.id)) { const I = eqIn(s.id), firms = I.filter(l => !byId[l.from].funds), funds = I.filter(l => byId[l.from].funds).reduce((a, l) => a + byId[l.from].funds.length, 0); firms.sort((a, b) => (b.stake && b.stake.v || b.v || 0) - (a.stake && a.stake.v || a.v || 0)); return { h: `${coName(s.id)} is backed by ${plur(firms.length, "company", "companies")} and ${funds} funds.`, rows: firms.slice(0, 6).map(l => row(l, l.from)), more: firms.length > 6 ? `Smaller stakes: ${wJoin(firms.slice(6).map(l => coName(l.from)))}.` : "" }; }
+    const L = LEADERS.filter(i => own.some(l => l.to === i)), pay = DATA.links.filter(l => l.to === s.id && l.type === "pays" && LEADERS.includes(l.from) && l.v);
+    const rows = [s.kind === "dealer" && { a: "Shares bought", v: "$" + TB.stake.now + "bn", t: `Spent on shares in other companies in nine months. A year earlier it was $${TB.stake.then.toFixed(1)}bn.`, s: srcA(TB.stake.src, TB.stake.loc), kind: "equity" }, ...own.filter(l => LEADERS.includes(l.to) || s.kind === "dealer").map(l => row(l, l.to)), ...pay.map(l => ({ a: coName(l.from) + " pays it", v: cap1(l.amt), t: l.fact, s: srcA(l.src, l.loc), kind: "compute" }))].filter(Boolean);
+    return { h: L.length === 2 ? `${coName(s.id)} owns part of both leaders.` : L.length ? `${coName(s.id)} owns part of ${coName(L[0])}.` : `We found no ${coName(s.id)} stake in either leader.`, rows: rows.length ? rows : [{ a: "Our search", t: "In the documents we could open, it owns no part of OpenAI or Anthropic, and neither of them pays it.", s: null }] };
+  },
+  neoclouds(s) {
+    const D = deskOf(s.id), rent = D.filter(l => l.from === s.id && l.what === "compute"), own = D.filter(l => l.from === s.id && l.what === "equity"), rows = [];
+    if (s.kind === "dealer") rows.push({ a: "Rent-back promise", v: "$" + TB.back.v + "bn", t: "The most it has agreed to rent back from neoclouds that buy its chips. It counts only once they have raised the money and the computers run. Most of it has not started.", s: srcA(TB.back.src, TB.back.loc) });
+    rent.forEach(l => rows.push({ a: coName(l.to), v: l.v ? cap1(l.amt) : "", t: l.fact, s: srcA(l.src, l.loc), kind: "compute" })); own.forEach(l => rows.push({ a: coName(l.to), v: l.v ? money(l.v) : "", t: l.fact, s: srcA(l.src, l.loc), kind: "equity" }));
+    if (s.desk) rows.push({ a: "Its role", t: s.desk[0], s: srcA(s.desk[1], s.desk[2]) }); if (!rows.length) rows.push({ a: "Our search", t: "We found no contract with a neocloud in a document we could open.", s: null });
+    return { h: own.length && !rent.length ? `${coName(s.id)} has backed ${wd(own.length)} of the six neoclouds.` : rent.length ? `${coName(s.id)} rents from ${plur(rent.length, "neocloud")}.` : `We found no neocloud deal for ${coName(s.id)}.`, rows };
+  },
+  default(s) {
+    const c = s.cover, r = ratioOf(s), g = s.rating, src = srcA(c.src, c.loc), rows = (c.rows || []).map(([a, v, t]) => ({ a, v, t, s: src }));
+    if (r) rows.push({ a: "Brought in", v: money(c.in), t: `Cash from running the business. ${c.inT ? c.inT + " " : ""}${c.when}.`, s: src }, { a: "Spent on building", v: money(c.out), t: "Over the same months.", s: src });
+    if (c.extra) rows.push({ a: c.extra[0], v: c.extra[1], t: c.extra[2], s: src }); if (c.k !== "bill") rows.push({ a: "To hand", v: money(s.cash.v), t: s.cash.t, s: srcA(s.cash.src, s.cash.loc) });
+    rows.push(g ? { a: "S&P's grade", v: g.g, t: `Outlook ${g.o}. ${g.t ? g.t + " " : ""}Of all the companies S&P has graded ${gradeRow(g.g)[0]}, ${inTen(gradeRow(g.g)[1])} defaulted within ten years. That is history, not a forecast.`, s: srcA(g.src) } : { a: "S&P's grade", v: "None found", t: "We found no public grade from S&P.", s: null });
+    return { h: r ? `${coName(s.id)} brings in ${centsSay(r)} for each $1 it spends on building.` : c.k === "bill" ? `${coName(s.id)} has ${money(c.have)} to hand and ${money(c.due)} due within a year.` : `${coName(s.id)} publishes no accounts.`, rows };
+  },
+  contagion(s) {
+    const C = cascade(s.id), D = Object.keys(C.direct).sort((a, b) => (C.direct[b][0].v || 0) - (C.direct[a][0].v || 0)), nx = Object.keys(C.next).length, rest = D.slice(5);
+    return { h: `If ${coName(s.id)} folded, ${wd(D.length)} ${D.length === 1 ? "other" : "others"} on our map would feel it directly.`, rows: D.slice(0, 5).map(i => { const q = C.direct[i][0], l = q.l; return { a: coName(i), v: q.v ? `${l.type === "owns" ? "about " : /^capped/.test(l.amt) ? "up to " : (/^(up to|at least|over|about) /.exec(l.amt) || [""])[0]}${money(q.v)} ${{ owns: "stake", funds: "loan", guarantees: "guarantee" }[l.type] || "contract"}` : "", t: q.t + (q.v && l.status === "announced" ? " The deal has only been announced so far." : q.v && l.status === "conditional" ? " The promise comes with conditions." : ""), s: srcA(l.src, l.loc) }; }), more: `${rest.length ? `Then ${wJoin(rest.map(coName))}. ` : ""}${nx ? `${up1(plur(nx, "more name"))} would feel it at one remove.` : ""}`, note: viewBy.contagion.note };
+  }
+};
+/* the words for a post from one chair. The page adds the address */
+const itSay = (h, s) => h.startsWith(coName(s.id) + " ") ? "It" + h.slice(coName(s.id).length) : h;
+function seatPost(s, v) {
+  const h = ANSWER[v](s).h, c = coName(s.id), R = (k, w) => { const a = TB.layers.filter(l => k.includes(s.hand[l.id][0])).map(l => l.n.toLowerCase()); return a.length ? ` ${w}: ${wJoin(a)}.` : ""; }, search = " That is from the documents we could open.";
+  if (v === "layers") return `${s.two ? c : s.boss}'s hand:${R(["own"], "").slice(2)}${R(["soon"], "On the way")}${R(["rent", "none"], "Rented or missing")} ${h}`;
+  if (v === "default") return `${h}${s.cover.k === "none" ? ` Its finance chief has put its cash at about ${money(s.cash.v)}.` : ` It ${s.cover.k === "bill" ? "has no public credit grade that we could find" : `has ${money(s.cash.v)} in cash and securities, and S&P grades it ${s.rating.g}`}.`}`;
+  if (v === "contagion") { const C = cascade(s.id), n = Object.keys(C.direct).length, D = Object.keys(C.direct).filter(i => !byId[i].funds).sort((a, b) => (C.direct[b][0].v || 0) - (C.direct[a][0].v || 0)); return `${h.replace(/\.$/, "")}: ${D.length > 5 ? `${D.slice(0, 5).map(coName).join(", ")} and ${n - 5} more` : wJoin(D.map(coName))}. This is a map of ties, not a forecast.`; }
+  if (v === "backers") { if (LEADERS.includes(s.id)) return `${h} Among them: ${wJoin(eqIn(s.id).filter(l => !byId[l.from].funds).sort((a, b) => (b.stake && b.stake.v || b.v || 0) - (a.stake && a.stake.v || a.v || 0)).slice(0, 5).map(l => coName(l.from)))}.`; const own = eqOf(s.id).some(l => LEADERS.includes(l.to)), pay = LEADERS.filter(i => DATA.links.some(l => l.from === i && l.to === s.id && l.type === "pays")); return `${h}${pay.length === 2 ? ` ${own ? "It also gets" : "It gets"} paid by both.` : pay.length ? ` ${own ? "It also gets" : "It gets"} paid by ${coName(pay[0])}.` : search}`; }
+  if (v === "neoclouds") { const D = [...new Set(deskOf(s.id).map(l => l.from === s.id ? l.to : l.from))].map(coName); return D.length ? `${h.replace(/\.$/, "")}: ${wJoin(D)}.${s.kind === "dealer" ? ` It has also promised to rent back up to $${TB.back.v}bn of the computers they buy its chips for, on conditions.` : ""}` : h + search; }
+  return [h, ANSWER.layers(s).h, ANSWER.default(s).h].map((t, i) => i ? itSay(t, s) : t).join(" ");
+}
+const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+const askOf = (s, v) => ANSWER[v](s);
+/* the short figure under each name on the table */
+const MARK = {
+  closest: s => s.lab && bestOfLab(s.lab) ? [String(Math.round(bestOfLab(s.lab).v)), `best score ${Math.round(bestOfLab(s.lab).v)}`] : ["", "no score kept"],
+  layers: s => [`${cardsOf(s)} of 5`, `owns ${cardsOf(s)} of five layers`],
+  backers: s => { if (LEADERS.includes(s.id)) { const n = eqIn(s.id).reduce((a, l) => a + (byId[l.from].funds ? byId[l.from].funds.length : 1), 0); return [String(n), n + " backers"]; } const n = LEADERS.filter(i => eqOf(s.id).some(l => l.to === i)).length; return [["none", "one", "both"][n], ["owns part of neither leader", "owns part of one leader", "owns part of both leaders"][n]]; },
+  neoclouds: s => { const n = new Set(deskOf(s.id).map(l => l.from === s.id ? l.to : l.from)).size; return [n ? String(n) : "", n ? `tied to ${n} of the six neoclouds` : "no neocloud deal found"]; },
+  default: s => { const r = ratioOf(s); return r ? [cents(r), `brings in ${centsSay(r)} for each dollar spent on building`, r < 1] : [s.cover.k === "bill" ? "rents" : "?", s.cover.k === "bill" ? "rents, so it has bills and not buildings" : "publishes no accounts"]; },
+  contagion: s => [String(hitN(s.id)), `${plur(hitN(s.id), "other name")} would feel it directly`]
+};
+/* the fixed headlines make claims. When a figure moves and a claim stops being true, the build stops until the words are changed */
+function brokenHeads() {
+  const ids = a => a.map(s => s.id).sort().join(), out = [], say = (ok, t) => { if (!ok) out.push(t); }, both = SEATS.filter(s => LEADERS.every(i => eqOf(s.id).some(l => l.to === i))), tied = new Set(LEADERS.flatMap(i => Object.keys(cascade(i).direct))), B = SEATS.filter(s => s.kind === "builder" && ratioOf(s));
+  say(ids(labSeats().slice(0, 2)) === LEADERS.slice().sort().join(), "the two leaders are no longer OpenAI and Anthropic: change LEADERS in src/seat.js and every line that says \"the two leaders\"");
+  say(cardsOf(seatBy.google) === 5 && LEADERS.every(i => cardsOf(seatBy[i]) === 2), "layers: the headline says Google holds five cards and the leaders two each"); say(both.length === 3 && both.some(s => s.kind === "dealer"), "backers: the headline says three players own part of both leaders, the dealer among them");
+  say(viewBy.neoclouds.h.includes(`$${TB.back.v}bn`), "neoclouds: the headline has a different figure for Nvidia's rent-back promise"); say(B.length === 6 && ids(B.filter(s => ratioOf(s) >= 1)) === "meta,microsoft", "default: the headline says that of six builders only Microsoft and Meta bring in enough");
+  say(ids(SEATS.filter(s => !LEADERS.includes(s.id) && !tied.has(s.id))) === "meta", "contagion: the headline says everyone but Meta is tied to the two leaders"); return out;
+}
+/* what a hit company stands to lose, in one word */
+const hitWord = (l, who) => l.type === "owns" ? "stake" : l.type === "funds" ? "loan" : l.type === "guarantees" ? "backing" : l.type === "covers" ? "cover" : who === l.to ? "sales" : l.supply ? "chips" : "host";
+const viewH = v => live1(v.h), oneName = s => s.last.split(", ")[0], chairT = s => `The view from ${s.two ? coName(s.id) : oneName(s)}'s chair`;
 
 /* The money map: drawing, gestures and cards. */
 const CARD = /[?&]card/.test(location.search), STILL = CARD || /[?&]still/.test(location.search); /* used when taking pictures: no motion */
@@ -647,9 +794,9 @@ const here = () => { const n = decodeURIComponent(location.hash.slice(1)); if (!
 const docEl = document.scrollingElement || document.documentElement, getY = () => docEl.scrollTop, setY = v => docEl.scrollTo({ top: v, behavior: "instant" });
 let atAddr = null, leftAt = 0;
 function mark(s, silent) {
-  const x = addrOf(s), TB = { home: "home", news: "home", words: "", frontier: "frontier", game: "game", goal: "goal", sources: "" }, tab = s.mode in TB ? TB[s.mode] : "money"; menuEl.querySelectorAll(".ml").forEach(a => a.dataset.go === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  document.title = titleOf(x); const was = atAddr; atAddr = x; if (silent || was === x) return;
-  try { if (PATHS) { history.replaceState({ y: leftAt }, ""); history.pushState({ y: 0 }, "", pathOf(x)); } else if (location.hash.slice(1) !== x) history.replaceState(null, "", "#" + x); } catch (e) {}
+  const x = addrOf(s), TB = { home: "home", news: "news", words: "", frontier: "frontier", game: "game", goal: "goal", sources: "" }, tab = s.mode in TB ? TB[s.mode] : "money"; menuEl.querySelectorAll(".ml").forEach(a => a.dataset.go === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.title = titleOf(x); const was = atAddr; atAddr = x; if (silent) return; const v = s.mode === "home" ? s.view : undefined; /* a chair keeps the question that was open */
+  try { if (was === x) { if (PATHS && v) history.replaceState({ ...history.state, v }, ""); return; } if (PATHS) { history.replaceState({ ...history.state, y: leftAt }, ""); history.pushState({ y: 0, v }, "", pathOf(x)); } else if (location.hash.slice(1) !== x) history.replaceState(null, "", "#" + x); } catch (e) {}
 }
 /* every link inside the site goes through here; new-tab clicks are left to the browser */
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[data-go]"); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); go(parse(a.dataset.go)); });
@@ -663,7 +810,8 @@ grab.addEventListener("pointermove", e => { if (gy == null) return; const d = gy
 const gUp = () => { if (gy == null) return; gy = null; sheet.style.transition = ""; const top = innerHeight - headH() - 8; if (!gm) setSheet(sheetH > innerHeight * .6 ? Math.round(innerHeight * .4) : top); };
 grab.addEventListener("pointerup", gUp); grab.addEventListener("pointercancel", gUp); grab.addEventListener("click", e => { if (e.detail === 0) { gy = 0; gm = false; gUp(); } });
 addEventListener("hashchange", () => { const x = here(); if (PATHS || x === atAddr) return; go(parse(x), true); });
-addEventListener("popstate", e => { const x = here(); if (!PATHS || x === atAddr) return; go(parse(x), true); if (view !== "money") setY(e.state && e.state.y || 0); });
+addEventListener("popstate", e => { const x = here(); if (!PATHS || x === atAddr) return; go(withView(x, e.state), true); if (view !== "money") setY(e.state && e.state.y || 0); });
+function withView(x, st) { const s = parse(x); if (s.seat && !s.view && st && st.v && viewBy[st.v]) s.view = st.v; return s; }
 if (PATHS && "scrollRestoration" in history) history.scrollRestoration = "manual";
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (document.body.dataset.view === "money") { layout(); fitAll(true); } go(sel, true); }, 120); });
 
@@ -841,6 +989,15 @@ const FIG = {
     [["Both slow", 0, 0], ["Only you slow", 1, 0], ["Only you race", 0, 1], ["Both race", 1, 1]].forEach(([t, i, j]) => { const x = m + i * (cw + gap), y = m + j * (ch + gap), on = i && j; R4(g, x, y, cw, ch, on ? { fill: c.ink } : { fill: c.fill, stroke: c.mid, "stroke-width": tiny ? 1 : 1.5 }); if (!tiny) Tx(g, x + cw / 2, y + ch / 2 + 6, t, { s: o.mini ? 14 : 16, a: "middle", w: 700, c: on ? c.bg : c.ink }); });
     if (tiny) return { g, h: h0 }; const ar = (x, y, d) => g.append(S("path", { d: d ? `M${f1(x - 8)} ${f1(y - 6)}h16l-8 12z` : `M${f1(x - 6)} ${f1(y - 8)}v16l12 -8z`, fill: c.clar })), xm = m + cw + gap / 2, ym = m + ch + gap / 2; ar(xm, m + ch / 2); ar(xm, m + ch * 1.5 + gap); ar(m + cw / 2, ym, 1); ar(m + cw * 1.5 + gap, ym, 1); return { g, h: h0 };
   },
+  /* the table, very small: who sits where, and what changed when a story has a figure */
+  table(w, n, c, o) {
+    if (!o.mini && w > 640) { const r = FIG.table(640, n, c, o), q = S("g", { transform: `translate(${f1((w - 640) / 2)} 0)` }); q.append(r.g); return { g: q, h: r.h }; }
+    const g = S("g", {}), H0 = o.h || Math.round(w * .56), tiny = w < 240, seat = n && n.seat || "", foot1 = seatIx(seat || TB.front.seat || SEATS[0].id), pw = tiny ? 22 : w < 330 ? 84 : 96, ph = tiny ? 9 : 26, m = tiny ? 5 : 12, top = m + ph / 2 + (tiny ? 2 : 4), pitch = (H0 - top * 2) / 3, cx = w / 2, cy = H0 * .44;
+    R4(g, 0, 0, w, H0, { fill: LT.ink }); R4(g, m + pw * .45, H0 * .07, w - m * 2 - pw * .9, H0 * .86, { rx: H0 * .3, fill: FT0.felt, stroke: FT0.rail, "stroke-width": tiny ? 4 : 10 });
+    if (n && n.now) { if (n.was) { Tx(g, cx, cy - 22, n.was, { s: 21, w: 700, f: HED, a: "middle", c: FT0.soft }); const q = tws(n.was, 21, 700, HED); R4(g, cx - q / 2, cy - 30, q, 2, { fill: FT0.soft }); } Tx(g, cx, cy + 18, n.now, { s: 36, w: 700, f: HED, a: "middle", c: "#fff" }); }
+    else { const r = tiny ? 8 : 24; C3(g, cx, cy, r, { fill: FT0.gold }); if (!tiny) { C3(g, cx, cy, r - 3, { fill: "none", stroke: "#fff", "stroke-width": 5, "stroke-dasharray": `${f1((r - 3) * Math.PI / 8)} ${f1((r - 3) * Math.PI / 8)}` }); C3(g, cx, cy, r - 6, { fill: FT0.gold }); Tx(g, cx, cy + 5, "Front", { s: 14, w: 700, c: LT.ink, a: "middle" }); } }
+    SEATS.forEach((s, i) => { const k = mod9(i - foot1), x = k === 0 ? cx : k < 5 ? m + pw / 2 : w - m - pw / 2, y = k === 0 ? H0 - m - ph / 2 : top + (k < 5 ? 4 - k : k - 5) * pitch, on = seat === s.id; R4(g, x - pw / 2, y - ph / 2, pw, ph, { rx: tiny ? 2 : 5, fill: FT0.rail, stroke: on ? FT0.gold : FT0.line, "stroke-width": on ? 2 : 1.5 }); if (!tiny) Tx(g, x, y + 5, oneName(s), { s: 14, w: 700, f: HED, c: "#fff", a: "middle" }); }); return { g, h: H0 };
+  },
 };
 FIG.lead = (w, n, c, o) => FIG[LEAD.fig](w, LEAD, c, o);
 
@@ -851,7 +1008,7 @@ function drawFig(el, now) {
   if (kind === "flow") return drawFlow(el, w, c, mini, h0); const r = FIG[kind](w, n, c, { mini, h: h0 }), sv = S("svg", { width: w, height: f1(r.h), viewBox: `0 0 ${w} ${f1(r.h)}`, "aria-hidden": "true" }); sv.append(r.g); el.replaceChildren(sv);
   if (!mini) { el.setAttribute("role", "img"); el.setAttribute("aria-label", figSay(kind, n)); } if (r.ev) el._play = r; else el._play = null;
 }
-const figSay = (k, n) => ({ lanes: () => n.lanes.rows.map(r => `${r.who}: ` + r.ev.map(e => `${dayN(e.d)} ${MONTH[mon(e.d)]}, ${e.t.charAt(0).toLowerCase() + e.t.slice(1)}`).join("; ")).join(". "), chain: () => "SB Energy builds the Ohio site. OpenAI plans to rent it. Nvidia covers the rent, up to $105bn. The listing that would bring in new investors is on hold.", tracks: () => `The best Chinese model reached a score that a US lab had passed ${cnGap.mo} months earlier.`, scale: () => "New York's limit is 20 megawatts. The part of OpenAI's planned Ohio campus that Nvidia guarantees is about 4,250 megawatts.", bars: () => n.bars.map(r => `${r.t}: ${r.n}`).join(". "), ladder: () => "Nvidia moved one step down S&P's scale, from AA to AA-.", joins: () => "Nvidia sells chips, owns part of both labs, guarantees rent, and now says it will build its own models.", days: () => "Fourteen days between a new model being ready and its use in research on stronger AI.", seats: () => "Members: Amazon, Anthropic, Google, Meta, Microsoft, OpenAI, and now Nvidia and SpaceX. No penalties are mentioned.", stack: () => "Oracle has $638bn of signed orders to deliver and spent $59.3bn on building in six months.", dates: () => GOAL.dates.map(d => `${d.s}, ${d.k}: ${d.when.toLowerCase()}`).join(". "), stand: () => ranks().slice(0, 8).map(r => `${LAB(r.lab).name} ${Math.round(r.v)}`).join(", "), board: () => "Both slow, only you slow, only you race, both race. Every arrow leads to both race." }[k] || (() => ""))();
+const figSay = (k, n) => ({ table: () => n && n.now ? `${coName(n.seat)}: ${n.was ? `from ${n.was} ` : ""}to ${n.now}.` : "Nine players round a table.", lanes: () => n.lanes.rows.map(r => `${r.who}: ` + r.ev.map(e => `${dayN(e.d)} ${MONTH[mon(e.d)]}, ${e.t.charAt(0).toLowerCase() + e.t.slice(1)}`).join("; ")).join(". "), chain: () => "SB Energy builds the Ohio site. OpenAI plans to rent it. Nvidia covers the rent, up to $105bn. The listing that would bring in new investors is on hold.", tracks: () => `The best Chinese model reached a score that a US lab had passed ${cnGap.mo} months earlier.`, scale: () => "New York's limit is 20 megawatts. The part of OpenAI's planned Ohio campus that Nvidia guarantees is about 4,250 megawatts.", bars: () => n.bars.map(r => `${r.t}: ${r.n}`).join(". "), ladder: () => "Nvidia moved one step down S&P's scale, from AA to AA-.", joins: () => "Nvidia sells chips, owns part of both labs, guarantees rent, and now says it will build its own models.", days: () => "Fourteen days between a new model being ready and its use in research on stronger AI.", seats: () => "Members: Amazon, Anthropic, Google, Meta, Microsoft, OpenAI, and now Nvidia and SpaceX. No penalties are mentioned.", stack: () => "Oracle has $638bn of signed orders to deliver and spent $59.3bn on building in six months.", dates: () => GOAL.dates.map(d => `${d.s}, ${d.k}: ${d.when.toLowerCase()}`).join(". "), stand: () => ranks().slice(0, 8).map(r => `${LAB(r.lab).name} ${Math.round(r.v)}`).join(", "), board: () => "Both slow, only you slow, only you race, both race. Every arrow leads to both race." }[k] || (() => ""))();
 /* the week plays from left to right, once */
 function playFig(el) {
   const r = el._play; if (!r || reduce || STILL) return; const T0 = performance.now(), D = 2600; r.ev.forEach(e => e.g.classList.add("off")); const step = t => { const q = (t - T0) / D; r.ev.forEach(e => { if (q >= (e.at + .2) / r.N * .92) e.g.classList.remove("off"); }); if (q < 1 && el.isConnected) requestAnimationFrame(step); else r.ev.forEach(e => e.g.classList.remove("off")); }; requestAnimationFrame(step);
@@ -930,6 +1087,150 @@ function paintFlow(el) {
   if (P) { const b = both.find(x => x.id === P), a = inn.filter(l => l.from === P), z = out.filter(l => l.to === P); t = b ? b.t : a.length ? `${nm(P)} ${say1(a.map(l => l.v ? `put ${money(l.v)} into ${nm(l.to)}` : /%/.test(l.amt) ? `owns ${l.amt} of ${nm(l.to)}` : `is a named investor in ${nm(l.to)}`))}. Neither lab has a computing contract with it here.` : z.map(l => `${nm(l.from)} has ${l.v ? "promised " + nm(P) + " " + l.amt : "signed with " + nm(P) + (l.gw ? ` for ${l.amt.replace(" committed", "")}` : "")}${l.status === "announced" ? ". That is OpenAI's own announcement" : ""}.`).join(" "); }
   else t = { all: `${NUMW[both.length]} companies are on both sides, marked with a loop. ${touch ? "Tap" : "Point at"} one to follow its money.`, equity: `Equity is cash for a share of the lab. The largest here is ${nm(i.from)}'s ${money(i.v)} in ${nm(i.to)}.`, compute: `Compute is what the labs have said they will pay. The largest here is ${nm(o.from)} and ${nm(o.to)}, ${o.amt}${o.status === "announced" ? `, as ${nm(o.from)} announced it` : ""}.`, credits: "In January 2025 the US regulator found that three partnerships like these made the lab spend a large part of the money on the investor's own cloud. It published no split, so we show no figure." }[st.k];
   el.querySelector(".fsay").textContent = t;
+}
+
+/* ---------- the table, drawn: nine chairs that turn, and one layer of drawing for each question ---------- */
+const FT0 = { felt: "#1B4461", rail: "#0A2233", line: "#3B6480", ink: "#fff", soft: "#B9D3E4", blue: "#6FB7EA", gold: "#F2B33D", clar: "#F2557F" }, N9 = SEATS.length;
+const LICON = { power: "M13 2 5 14h6l-2 8 9-13h-6.500z", chips: "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4", sites: "M4 21V7l8-4 8 4v14M4 21h16M9 21v-5h6v5M8 10h2M14 10h2", models: "M12 3a4 4 0 0 0-4 4 4 4 0 0 0-1 7.500A4 4 0 0 0 12 20M12 3a4 4 0 0 1 4 4 4 4 0 0 1 1 7.500A4 4 0 0 1 12 20M12 3v17", apps: "M7 3h10v18H7zM10.500 18h3" };
+const licon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${LICON[k]}"${k === "power" ? ' class="fi"' : ""}/></svg>`;
+const TS = { view: TB.front.view, seat: "", rot: 0, raf: 0, up: false, out: false }; let feltE, fsv, fbase, fov, handE, seatE = {}, GT = null;
+const seatIx = i => SEATS.findIndex(s => s.id === i), mod9 = v => ((v % N9) + N9) % N9;
+
+/* places round the table for this width. Portrait on a phone: you at the foot, four down each side */
+function geomT(w, card) {
+  if (card) { const G = { w, port: true, card: true, pw: 118, ph: 42, mc: 16, hw: 58, hh: 58, h: 315 }, ys = [47, 118, 189, 260]; G.A = [[w / 2, 284], ...ys.slice().reverse().map(y => [67, y]), ...ys.map(y => [w - 67, y])]; G.R = [60, 16, w - 60, 299, 90]; G.C = [w / 2, 150]; G.handY = 188; return G; }
+  const port = w < 620, G = { w, port, ph: port ? 44 : 50, mc: port ? 20 : 26 };
+  if (port) {
+    const pw = G.pw = w < 372 ? 109 : w < 470 ? 114 : 136, pitch = G.pitch = 69, y0 = 26 + G.mc + G.ph / 2 - 20, lx = 6 + pw / 2, rx = w - lx, ys = [0, 1, 2, 3].map(i => y0 + i * pitch); G.hw = Math.min(76, (w - 32 - 20) / 5); G.hh = 80; G.handY = ys[3] + G.ph / 2 + 10;
+    const yh = G.handY + G.hh + 8 + G.ph / 2; G.A = [[w / 2, yh], [lx, ys[3]], [lx, ys[2]], [lx, ys[1]], [lx, ys[0]], [rx, ys[0]], [rx, ys[1]], [rx, ys[2]], [rx, ys[3]]]; G.h = yh + G.ph / 2 + 6;
+    G.R = [lx - 8, ys[0] + 4, rx + 8, yh - 2, 54]; const t0 = ys[0] + 26; G.C = [w / 2, (t0 + G.handY) / 2]; G.rx = (rx - lx - pw) / 2 - 5; G.ry = (G.handY - t0) / 2 - 8;
+  } else {
+    const pw = G.pw = w < 760 ? 132 : 146, H = Math.max(500, Math.min(570, w * .69)), X = f => f * w, Y = f => f * H; G.hw = 64; G.hh = 86; const yh = H - G.ph / 2 - 8; G.handY = yh - G.ph / 2 - 10 - G.hh;
+    G.A = [[w / 2, yh], [X(.165), Y(.86)], [pw / 2 + 6, Y(.58)], [X(.14), Y(.28)], [X(.36), Y(.115)], [X(.64), Y(.115)], [X(.86), Y(.28)], [w - pw / 2 - 6, Y(.58)], [X(.835), Y(.86)]]; G.h = H; G.R = [X(.075), Y(.12), X(.925), Y(.93), H * .4]; G.C = [w / 2, Y(.43)]; G.rx = w * .25; G.ry = H * .235;
+  }
+  return G;
+}
+/* a point on the closed ring through the nine places */
+function ringAt(G, t) {
+  const i = Math.floor(t), u = t - i, p = k => G.A[mod9(i + k)], q = [p(-1), p(0), p(1), p(2)], f = a => .5 * (2 * q[1][a] + (q[2][a] - q[0][a]) * u + (2 * q[0][a] - 5 * q[1][a] + 4 * q[2][a] - q[3][a]) * u * u + (3 * q[1][a] - q[0][a] - 3 * q[2][a] + q[3][a]) * u * u * u); return [f(0), f(1)];
+}
+/* where a line should leave a chair: the edge of its name plate, or the top of the hand for whoever is at the foot */
+const atFoot = i => Math.min(mod9(seatIx(i) - TS.rot), N9 - mod9(seatIx(i) - TS.rot)) < .5;
+function leave(G, P, i, q, k) {
+  const p = P[i]; if (atFoot(i)) return [G.w / 2 + (k || 0) * (G.port ? 26 : 34), G.handY - 6]; const dx = q[0] - p[0], dy = q[1] - p[1];
+  if (G.port) return [p[0] + (p[0] < G.C[0] ? 1 : -1) * (G.pw / 2 + 5), p[1] + (k || 0) * 7]; /* on a phone, always from the side that faces the middle */
+  if (p[1] > G.handY) return [p[0] + (k || 0) * 16 + Math.sign(dx) * 18, p[1] - G.ph / 2 - G.mc - 3]; /* beside the hand: go up and over it */
+  const a = (G.pw / 2 + 4) / Math.max(1e-6, Math.abs(dx)), b = (dy < 0 ? G.ph / 2 + G.mc + 2 : G.ph / 2 + 4) / Math.max(1e-6, Math.abs(dy)), t = Math.min(a, b, 1); return [p[0] + dx * t, p[1] + dy * t];
+}
+const halo = (e, w) => { e.setAttribute("stroke", FT0.felt); e.setAttribute("stroke-width", w || 5); e.setAttribute("paint-order", "stroke"); e.setAttribute("stroke-linejoin", "round"); return e; };
+const TxF = (g, x, y, t, o) => { const n = Tx(g, x, y, t, Object.assign({ c: FT0.ink, s: 14 }, o)); halo(g.lastChild); return n; };
+/* a name in the middle of the table: companies that are not in a chair */
+function token(g, x, y, t, o) { o = o || {}; const w = o.w || tws(t, 14, 600) + 20, q = S("g", { class: "tk1" + (o.dim ? " dim" : "") }); g.append(q); R4(q, x - w / 2, y - 13, w, 26, { rx: 13, fill: o.f || FT0.rail, stroke: o.k || FT0.line, "stroke-width": 1.5 }); Tx(q, x, y + 5, t, { s: 14, w: 600, c: "#fff", a: "middle" }); return { x, y, hw: w / 2, hh: 13 }; }
+const toTok = (k, q) => { const dx = q[0] - k.x, dy = q[1] - k.y, t = Math.min((k.hw + 3) / Math.max(1e-6, Math.abs(dx)), (k.hh + 3) / Math.max(1e-6, Math.abs(dy)), 1); return [k.x + dx * t, k.y + dy * t]; };
+/* a bowed line between two points, pulled a little toward the middle of the table */
+function bow(g, a, b, G, o) { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, same = G.port && Math.abs(a[0] - b[0]) < 20, low = !G.port && Math.max(a[1], b[1]) > G.handY - 8, k = same ? .75 : low ? (Math.min(a[1], b[1]) > G.handY - 8 ? .62 : .42) : o.k == null ? .22 : o.k, cx = mx + (G.C[0] - mx) * k, cy = my + (G.C[1] - my) * k, d = `M${f1(a[0])} ${f1(a[1])}Q${f1(cx)} ${f1(cy)} ${f1(b[0])} ${f1(b[1])}`; const p = P2(g, d, { stroke: o.c, "stroke-width": o.w || 3, opacity: o.dim ? .14 : 1 }); if (o.dash) P2(g, d, { stroke: o.dash, "stroke-width": o.w || 3, "stroke-dasharray": "7 7", "stroke-linecap": "butt", opacity: o.dim ? .14 : 1 }); if (o.tip) { const an = Math.atan2(b[1] - cy, b[0] - cx), s = 8; g.append(S("path", { d: `M${f1(b[0])} ${f1(b[1])}L${f1(b[0] - s * Math.cos(an - .5))} ${f1(b[1] - s * Math.sin(an - .5))}L${f1(b[0] - s * Math.cos(an + .5))} ${f1(b[1] - s * Math.sin(an + .5))}Z`, fill: o.c, opacity: o.dim ? .14 : 1 })); } return p; }
+
+function feltOn(g, G) { const [x1, y1, x2, y2, r] = G.R; R4(g, x1, y1, x2 - x1, y2 - y1, { rx: r, fill: FT0.felt, stroke: FT0.rail, "stroke-width": 16 }); R4(g, x1 - 8, y1 - 8, x2 - x1 + 16, y2 - y1 + 16, { rx: r + 8, fill: "none", stroke: FT0.line, "stroke-width": 1 }); R4(g, x1 + 15, y1 + 15, x2 - x1 - 30, y2 - y1 - 30, { rx: r - 12, fill: "none", stroke: "#2B5977", "stroke-width": 1.5 }); }
+
+/* one drawing for each question */
+const OVER = {
+  /* rings of time: the closer to the middle, the closer to the front of the race */
+  closest(g, P, G) {
+    const [cx, cy] = G.C, fr = m => .42 + .58 * Math.min(1, m / 11), R0 = G.port ? 25 : 31;
+    [9, 6, 3].forEach(m => { g.append(S("ellipse", { cx: f1(cx), cy: f1(cy), rx: f1(G.rx * fr(m)), ry: f1(G.ry * fr(m)), fill: "none", stroke: FT0.line, "stroke-width": 1.5, "stroke-dasharray": "2 6", "stroke-linecap": "round" })); });
+    labSeats().forEach(s => { const m = behind(s.lab) / 30.44, p = P[s.id], e = leave(G, P, s.id, G.C), an = Math.atan2((e[1] - cy) / G.ry, (e[0] - cx) / G.rx), f = fr(m), q = m === 0 ? [cx + (R0 + 9) * Math.cos(Math.atan2(e[1] - cy, e[0] - cx)), cy + (R0 + 9) * Math.sin(Math.atan2(e[1] - cy, e[0] - cx))] : [cx + G.rx * f * Math.cos(an), cy + G.ry * f * Math.sin(an)], on = !TS.seat || TS.seat === s.id; const L = Math.hypot(e[0] - q[0], e[1] - q[1]); if (L > 8) g.append(S("line", { x1: f1(q[0]), y1: f1(q[1]), x2: f1(e[0]), y2: f1(e[1]), stroke: FT0.soft, "stroke-width": 1.5, opacity: on ? .75 : .25 })); C3(g, q[0], q[1], m === 0 ? 9 : 7, { fill: m === 0 ? "#fff" : FT0.blue, stroke: FT0.felt, "stroke-width": 3, opacity: on ? 1 : .35 }); });
+    C3(g, cx, cy, R0, { fill: FT0.gold }); C3(g, cx, cy, R0 - 3, { fill: "none", stroke: "#fff", "stroke-width": 5, "stroke-dasharray": `${f1((R0 - 3) * Math.PI / 8)} ${f1((R0 - 3) * Math.PI / 8)}`, opacity: .9 }); C3(g, cx, cy, R0 - 6, { fill: FT0.gold }); Tx(g, cx, cy + 5, "Front", { s: G.port ? 14 : 16, w: 700, c: "#12324A", a: "middle" });
+    [9, 6, 3].forEach(m => TxF(g, cx, cy - G.ry * fr(m) + 5, m === 9 ? (G.port ? "9 months" : "9 months back") : String(m), { a: "middle", c: FT0.soft }));
+  },
+  /* how to read the five cards */
+  layers(g, P, G) {
+    const [cx, cy] = G.C, slim = G.w < 372, x0 = cx - (slim ? 58 : G.port ? 68 : 74), n = TB.layers.length, st = G.port ? 23 : 26, h0 = n * st + 14 + 3 * st; let y = cy - h0 / 2 + 14;
+    TB.layers.forEach(l => { const q = S("g", { transform: `translate(${f1(x0)} ${f1(y - 14)}) scale(.75)`, fill: "none", stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }); q.append(S("path", { d: LICON[l.id], fill: l.id === "power" ? "#fff" : "none" })); g.append(q); TxF(g, x0 + 27, y, l.n, { s: 16, w: 600 }); y += st; }); y += 10;
+    [["own", "Owns it"], ["soon", "On its way"], ["rent", slim ? "Rents or none" : "Rents or lacks it"]].forEach(([k, t]) => { R4(g, x0 + 2, y - 14, 13, 18, { rx: 2, fill: k === "own" ? "#fff" : "none", stroke: k === "rent" ? "#6F93AB" : "#fff", "stroke-width": 1.5 }); if (k === "soon") g.append(S("path", { d: `M${f1(x0 + 2)} ${f1(y + 4)}h13v-18z`, fill: "#fff" })); TxF(g, x0 + 25, y, t, { c: FT0.soft }); y += st; });
+  },
+  /* gold is a share of the company. Striped gold came with cloud credits */
+  backers(g, P, G) {
+    const [cx, cy] = G.C, E = DATA.links.filter(l => l.what === "equity" && LEADERS.includes(l.to) && P[l.from]), dy = G.port ? 34 : 0, dx = G.port ? 0 : 74, T = { softbank: [cx - dx, cy - dy - (G.port ? 30 : 0)], funds: [cx + dx, cy + dy - (G.port ? 60 : 0)] }, lines = S("g", {}), tk = S("g", {}); g.append(lines, tk);
+    const on = i => !TS.seat || TS.seat === i, K = {}; K.softbank = token(tk, ...T.softbank, "SoftBank", { dim: TS.seat && TS.seat !== "openai" }); K.funds = token(tk, ...T.funds, "52 funds", { dim: TS.seat && !LEADERS.includes(TS.seat) });
+    const nth = {}, spread = i => { nth[i] = (nth[i] || 0) + 1; return [0, 1, -1, 2, -2, 1.5][nth[i] - 1] || 0; };
+    [...E].sort((a, b) => P[a.from][0] - P[b.from][0]).forEach(l => { const b0 = leave(G, P, l.to, P[l.from], spread(l.to)), a = leave(G, P, l.from, b0), b = atFoot(l.to) ? b0 : leave(G, P, l.to, a); bow(lines, a, b, G, { c: FT0.gold, dash: l.cloud ? FT0.blue : null, w: 3.5, tip: 1, dim: !(on(l.from) || on(l.to)), k: .3 }); });
+    [["softbank", "openai"], ["funds", "openai"], ["funds", "anthropic"]].forEach(([t, i]) => { const b0 = leave(G, P, i, [K[t].x, K[t].y], spread(i)), a = toTok(K[t], b0), b = atFoot(i) ? b0 : leave(G, P, i, a); bow(lines, a, b, G, { c: FT0.gold, w: 3.5, tip: 1, dim: !on(i), k: .1 }); });
+  },
+  /* blue is rent paid to a neocloud. Gold is Nvidia's money in it */
+  neoclouds(g, P, G) {
+    const [cx, cy] = G.C, lines = S("g", {}), tk = S("g", {}), K = {}, D = TB.desk, w = G.w < 372 ? 90 : G.port ? 96 : 108; g.append(lines, tk); const L = DATA.links.filter(l => (D.includes(l.to) && P[l.from]));
+    const lit = i => !TS.seat || L.some(l => l.to === i && l.from === TS.seat); D.forEach((i, k) => { const x = G.port ? cx : cx + (k % 3 - 1) * Math.min(150, G.w * .19), y = G.port ? cy - 5 + (k - 2.5) * 36.5 : cy + (k < 3 ? -42 : 34); K[i] = token(tk, x, y, coName(i), { w, dim: !lit(i) }); });
+    const nth = {}, sideOf = i => atFoot(i) ? 1 : P[i][0] < cx ? -1 : 1, arr = {}; L.forEach(l => { const q = l.to + sideOf(l.from); (arr[q] = arr[q] || []).push(l); }); Object.values(arr).forEach(a => a.sort((x, y) => (atFoot(x.from) ? -1e3 : P[x.from][1]) - (atFoot(y.from) ? -1e3 : P[y.from][1])));
+    L.forEach(l => { const s = l.from, k = K[l.to]; nth[s] = (nth[s] || 0) + 1; const mates = arr[l.to + sideOf(s)], off = (mates.indexOf(l) - (mates.length - 1) / 2) * 8; const o = { c: l.what === "equity" ? FT0.gold : FT0.blue, w: 3, tip: 1, dim: TS.seat && TS.seat !== s, k: 0 };
+      if (G.port) { const foot1 = atFoot(s), sd = sideOf(s), b = [cx + sd * (w / 2 + 3), k.y + off];
+        if (foot1) { const x = cx + sd * (w / 2 + (l.what === "equity" ? 21 : 15)); P2(lines, `M${f1(x)} ${f1(G.handY - 5)}V${f1(b[1] + 7)}Q${f1(x)} ${f1(b[1])} ${f1(x - sd * 7)} ${f1(b[1])}`, { stroke: o.c, "stroke-width": 3, opacity: o.dim ? .14 : 1 }); lines.append(S("path", { d: `M${f1(b[0])} ${f1(b[1])}l${sd * 9} -5v10z`, fill: o.c, opacity: o.dim ? .14 : 1 })); }
+        else { const a = leave(G, P, s, b, nth[s] - 2); P2(lines, `M${f1(a[0])} ${f1(a[1])}Q${f1(b[0] + sd * 18)} ${f1(b[1])} ${f1(b[0] + sd * 8)} ${f1(b[1])}`, { stroke: o.c, "stroke-width": 3, opacity: o.dim ? .14 : 1 }); lines.append(S("path", { d: `M${f1(b[0])} ${f1(b[1])}l${sd * 9} -5v10z`, fill: o.c, opacity: o.dim ? .14 : 1 })); } return; }
+      const b0 = leave(G, P, s, [k.x, k.y], (nth[s] - 2) * .9), b = toTok(k, b0); bow(lines, b0, b, G, o); });
+  },
+  /* the credit ladder: the lower the rung, the dearer it is to borrow */
+  default(g, P, G) {
+    const O = ["AAA", "AA+", "AA", "AA-", "A+", "A", "A-", "BBB+", "BBB", "BBB-", "BB+", "BB", "BB-", "B+", "B", "B-", "CCC+", "CCC", "CCC-"], B = {}; SEATS.forEach(s => s.rating && (B[s.rating.g] = B[s.rating.g] || []).push(s.id)); TB.desk.forEach(i => { const r = TB.neo[i].rating; r && (B[r.g] = B[r.g] || []).push(i); });
+    const [cx, cy] = G.C, rows = O.filter(k => B[k]), lw = G.w < 372 ? 124 : G.port ? 136 : 192, x0 = cx - lw / 2, st = G.port ? 24 : 27, x1 = x0 + (G.port ? 40 : 52), J = O.indexOf("BB+"); let y = cy - ((rows.length + 1.4) * st) / 2 + 6, cut = false;
+    TxF(g, x0, y, G.w < 372 ? "S&P's grades" : "S&P's credit grades", { w: 700, s: G.port ? 14 : 16 }); y += st;
+    rows.forEach(k => { if (!cut && O.indexOf(k) >= J) { cut = true; g.append(S("line", { x1: f1(x0), x2: f1(x0 + lw), y1: f1(y - 11), y2: f1(y - 11), stroke: FT0.clar, "stroke-width": 1.5, "stroke-dasharray": "4 4" })); TxF(g, x0 + lw, y - 6, "junk", { c: FT0.clar, a: "end", w: 600 }); y += 12; } const on = !TS.seat || B[k].includes(TS.seat); TxF(g, x0, y, k, { w: 700, s: 16 }); g.lastChild.setAttribute("opacity", on ? 1 : .45); const e = TxF(g, x1, y, B[k].map(coName).join(", "), { c: FT0.soft }); g.lastChild.setAttribute("opacity", on ? 1 : .45); y += st; });
+  },
+  /* who is hit when the player at the foot is taken out */
+  contagion(g, P, G) {
+    const [cx, cy] = G.C; if (!TS.seat) { const t = "Tap a player to take it out", L = wrapT(t, G.port ? 120 : 220, G.port ? 16 : 21, 700, HED), lh = G.port ? 21 : 26; L.forEach((q, i) => TxF(g, cx, cy - (L.length - 1) * lh / 2 + i * lh + 5, q, { a: "middle", f: HED, w: 700, s: G.port ? 16 : 21 })); return; }
+    const C = cascade(TS.seat), D = Object.keys(C.direct), here1 = D.filter(i => P[i]), off = D.length - here1.length, lines = S("g", {}); g.append(lines);
+    here1.sort((a, b) => P[a][0] - P[b][0]).forEach((i, k) => { const a = leave(G, P, TS.seat, P[i], (k - (here1.length - 1) / 2) * (4 / Math.max(4, here1.length))), b = leave(G, P, i, a); bow(lines, a, b, G, { c: FT0.clar, w: 3.5, tip: 1, k: .35 }); });
+    const y = cy - (G.port ? 62 : 56); TxF(g, cx, y, String(D.length), { a: "middle", f: HED, w: 700, s: G.port ? 36 : 48 }); (G.port ? ["hit directly"] : wrapT(`hit directly${off ? `, ${off} of them off this table` : ""}`, 150, 14, 600)).forEach((q, i) => TxF(g, cx, y + 24 + i * 18, q, { a: "middle", w: 600 }));
+  }
+};
+/* the figure under each name. When a player is out, it becomes what the others would lose */
+function markOf(s) {
+  if (TS.view === "contagion" && TS.seat && s.id !== TS.seat) { const C = cascade(TS.seat), d = C.direct[s.id], w = d && hitWord(d[0].l, s.id); return d ? [w, `would feel it directly: ${w}`, false, "hit"] : C.next[s.id] ? ["next", "would feel it at one remove", false, "nxt"] : ["", "not hit directly, on our map", false, "safe"]; }
+  return MARK[TS.view](s);
+}
+/* ---------- putting it on the page ---------- */
+function buildT() {
+  feltE = $("#felt"); feltE.replaceChildren(); fsv = S("svg", { class: "fs", "aria-hidden": "true" }); fbase = S("g", {}); fov = S("g", { class: "ov" }); fsv.append(fbase, fov); feltE.append(fsv); seatE = {};
+  SEATS.forEach((s, i) => { const b = h("button", { cls: "st", type: "button", "data-chair": s.id, css: `--i:${i}` }); b.innerHTML = `<span class="mcs" aria-hidden="true">${TB.layers.map((l, k) => `<i class="mc m-${s.hand[l.id][0]}" style="--k:${k}"></i>`).join("")}<i class="cs" style="height:${Math.max(1, Math.round(s.cash.v / TB.chip)) * 5 - 1}px"></i></span><span class="np"><b>${esc(oneName(s))}</b><span><span>${esc(coName(s.id))}</span><em></em></span></span>${s.kind === "dealer" ? '<i class="dl1" aria-hidden="true">D</i>' : ""}`; b.addEventListener("click", () => { const same = TS.seat === s.id; go(same ? { mode: "home", view: TS.view } : { mode: "home", seat: s.id, view: TS.view }); }); feltE.append(b); seatE[s.id] = b; });
+  handE = h("ol", { cls: "hand" }); feltE.append(handE); TS.up = true; feltWatch.observe(feltE);
+}
+function footSeat() { return SEATS[mod9(Math.round(TS.rot))]; }
+function handT(deal) {
+  const s = footSeat(), out = TS.view === "contagion" && TS.seat === s.id; handE.className = "hand" + (deal && !reduce && !STILL ? " deal" : "") + (out ? " out" : ""); handE.setAttribute("aria-label", `${s.boss}'s hand`);
+  handE.innerHTML = TB.layers.map((l, k) => { const q = s.hand[l.id][0]; return `<li class="crd h-${q}" style="--k:${k}">${licon(l.id)}<b>${l.n}</b><span>${TB.held[q][0]}</span></li>`; }).join("");
+}
+function placeT() {
+  const G = GT, P = {}; SEATS.forEach((s, i) => { const p = ringAt(G, mod9(i - TS.rot)); p[0] = Math.max(G.pw / 2 + 4, Math.min(G.w - G.pw / 2 - 4, p[0])); P[s.id] = p; seatE[s.id].style.transform = `translate(${f1(p[0] - G.pw / 2)}px,${f1(p[1] - G.ph / 2 - G.mc)}px)`; }); fov.replaceChildren(); if (!G.card) OVER[TS.view](fov, P, G);
+}
+function paintT(deal) {
+  const w = Math.floor(feltE.clientWidth); if (w < 280) return; const G = GT = geomT(w, CARD); feltE.style.height = f1(G.h) + "px"; feltE.style.setProperty("--pw", G.pw + "px"); feltE.classList.toggle("port", G.port); feltE.classList.toggle("slim", w < 372); feltE.dataset.view = TS.view; fsv.setAttribute("width", w); fsv.setAttribute("height", f1(G.h)); fsv.setAttribute("viewBox", `0 0 ${w} ${f1(G.h)}`);
+  fbase.replaceChildren(); feltOn(fbase, G);
+  handE.style.cssText = `top:${f1(G.handY)}px;--hw:${f1(G.hw)}px;--hh:${G.hh}px`;
+  SEATS.forEach(s => { const b = seatE[s.id], m = markOf(s), e = b.querySelector("em"), on = TS.seat === s.id; e.textContent = w < 372 ? m[0].replace(" of ", "/") : m[0]; e.className = m[2] ? "lo" : ""; b.className = "st" + (footSeat() === s ? " foot" : "") + (on ? " on" : "") + (m[3] ? " " + m[3] : "") + (on && TS.view === "contagion" ? " fold" : "") + (b._new ? " new" : ""); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", `${s.boss}, ${coName(s.id)}: ${m[1]}${b._new ? ". New since your last visit" : ""}`); });
+  handT(deal); placeT();
+}
+/* turn the table so that a chair comes to the foot, the short way round */
+function turnTo(i, now) {
+  const a = TS.rot, d = mod9(seatIx(i) - a + N9 / 2) - N9 / 2; cancelAnimationFrame(TS.raf); if (Math.abs(d) < .01 || now || reduce || STILL) { TS.rot = mod9(a + d); paintT(!now); return; }
+  const T0 = performance.now(), D0 = 420 + Math.abs(d) * 90, step = t => { const u = Math.min(1, (t - T0) / D0), e = 1 - Math.pow(1 - u, 3); TS.rot = mod9(a + d * e); placeT(); if (u < 1) TS.raf = requestAnimationFrame(step); else { TS.rot = mod9(seatIx(i)); paintT(true); } }; handE.classList.add("away"); SEATS.forEach(s => seatE[s.id].classList.remove("foot")); TS.raf = requestAnimationFrame(step);
+}
+function tableShow(s) {
+  const first = !$("#felt").firstChild; if (first) buildT(); const was = [TS.view, TS.seat]; TS.view = s.view || TB.front.view; TS.seat = s.seat || ""; const q = { mode: "home", view: TS.view, seat: TS.seat }, th = $("#th");
+  document.querySelectorAll("#tbl .tabs a").forEach(a => { const on = a.dataset.view === TS.view; on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); if (on) { const n = a.closest("nav"), L = a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; if (first || reduce) n.scrollLeft = L; else n.scrollTo({ left: L, behavior: "smooth" }); } });
+  const told = first && TS.view === (parse(addrOf(q)).view || TB.front.view); /* the built page already says this */
+  if (!told || TS.seat) { if (!told) { $("#tq").innerHTML = topQ(q); $("#tk").innerHTML = keyHtml(viewBy[TS.view], TS.seat); $("#tshr").innerHTML = shareNowHtml(q); th.innerHTML = words1(topH(q)); th.classList.remove("sw1"); void th.offsetWidth; th.classList.add("sw1"); } const p = $("#panel"); p.innerHTML = panelHtml(q); addTerms(p); }
+  const foot = TS.seat || (first ? TB.front.seat || SEATS[0].id : footSeat().id); if (first) { TS.rot = seatIx(foot); paintT(true); } else if (seatIx(foot) !== Math.round(TS.rot)) { SEATS.forEach(q => seatE[q.id].classList.toggle("on", q.id === TS.seat)); turnTo(foot); } else paintT(was[1] !== TS.seat && !!TS.seat);
+}
+const feltWatch = new ResizeObserver(() => { if (feltE && feltE.isConnected && GT && Math.floor(feltE.clientWidth) !== GT.w) paintT(); });
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("#tbl .tabs a, .six a, .bk1"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); e.stopPropagation(); const keep = a.closest(".tabs") && TS.seat; go(keep ? { mode: "home", seat: TS.seat, view: a.dataset.view } : { mode: "home", view: a.dataset.view }); if (a.closest(".six")) { setY(0); $("#th").setAttribute("tabindex", "-1"); $("#th").focus({ preventScroll: true }); }
+}, true);
+
+/* ---------- what is new since the last visit. It is kept in this browser only and is never sent anywhere ---------- */
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; };
+const SEEN = (() => { let was = null; try { was = JSON.parse(sessionStorage.getItem("mq-was")); } catch (e) {} if (!was) { was = store("mq-seen") || { ids: null }; try { sessionStorage.setItem("mq-was", JSON.stringify(was)); } catch (e) {} } if (!STILL) store("mq-seen", { at: Date.now(), ids: NEWS.map(n => n.id) }); return was; })();
+function markNew() {
+  const cards1 = document.querySelectorAll("#moves article"), fresh = SEEN.ids ? NEWS.filter(n => !n.next && !SEEN.ids.includes(n.id)) : []; if (!fresh.length) return; const d = new Date(SEEN.at), on = new Set(fresh.flatMap(n => n.nodes));
+  const since = `${up1(plur(fresh.length, "new move"))} since ${d.getDate()} ${MONTH[d.getMonth()]}`; $("#mvh").textContent = since; if (!TS.seat && TS.view === TB.front.view) $("#tq").replaceChildren(h("a", { cls: "nw", href: "#moves" }, since)); cards1.forEach(c => { const a = c.querySelector("a[data-go]"); if (a && fresh.some(n => "news-" + n.id === a.dataset.go)) c.classList.add("new"); }); SEATS.forEach(s => { seatE[s.id]._new = on.has(s.id); }); paintT();
 }
 
 /* The pages around the map: Frontier, Game and Sources, and the card for one lab. */
@@ -1144,9 +1445,10 @@ function vGoal() {
 }
 
 /* The pages made of words: the front page, the stories, the terms and the money bands. Their markup is in text.js, so the built page and the browser show the same thing. */
-const TEXTPAGE = { home: () => homeHtml(), news: s => s.id ? storyHtml(newsBy[s.id]) : newsHtml(), words: () => wordsHtml(), flows: () => flowsHtml() };
+const TEXTPAGE = { home: s => homeHtml(s), news: s => s.id ? storyHtml(newsBy[s.id]) : newsHtml(), words: () => wordsHtml(), flows: () => flowsHtml() };
 function vText(s) {
-  const at1 = addrOf(s); if (page.dataset.at !== at1) { page.innerHTML = TEXTPAGE[s.mode](s); page.dataset.at = at1; }
+  const at1 = addrOf(s), built = page.dataset.at === at1, here = s.mode === "home" && $("#tbl"); if (!built && !here) { page.innerHTML = TEXTPAGE[s.mode](s); page.dataset.at = at1; }
+  if (s.mode === "home") { page.dataset.at = at1; tableShow(s); if (here && here._up) return; $("#tbl")._up = 1; markNew(); }
   page.querySelectorAll("[data-tf]").forEach(e => { if (!e.firstChild) e.innerHTML = termPic(e.dataset.tf); }); drawAll(page);
 }
 /* the foot of every page */
@@ -1210,13 +1512,85 @@ addEventListener("keydown", e => { if (e.key !== "Escape") return; if (tipFor) {
 async function shareNow(b, say) { const url = PATHS ? location.origin + pathOf(atAddr) : "https://metriqs.io" + pathOf(atAddr); try { if (navigator.share && matchMedia("(pointer:coarse)").matches) await navigator.share({ title: document.title, url }); else { await navigator.clipboard.writeText(url); b.textContent = "Address copied"; setTimeout(() => b.textContent = say, 1800); } } catch (err) {} }
 document.addEventListener("click", e => { const b = e.target.closest("[data-share]"); if (b) shareNow(b, "Share this story"); });
 
+/* ---------- a picture to share, drawn here from what is on the page, so the two always match ---------- */
+const PICW = 540, PICH = 675; /* saved at twice this size, the tall shape that phones show largest */
+const FONTOF = f => f || TXT;
+/* copy a drawing onto a canvas: only the few shapes our drawings use */
+function inkOn(c, n, up) {
+  if (n.nodeType !== 1) return; const s = Object.assign({}, up), a = k => n.getAttribute(k), num = (k, d) => a(k) == null ? d || 0 : +a(k); ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "font-size", "font-weight", "font-family", "text-anchor", "paint-order", "letter-spacing"].forEach(k => { if (a(k) != null) s[k] = a(k); });
+  c.save(); if (a("opacity") != null) c.globalAlpha *= +a("opacity");
+  (a("transform") || "").replace(/(\w+)\(([^)]*)\)/g, (_, f, v) => { const q = v.split(/[ ,]+/).map(Number); if (f === "translate") c.translate(q[0], q[1] || 0); if (f === "scale") c.scale(q[0], q[1] == null ? q[0] : q[1]); if (f === "rotate") { c.translate(q[1] || 0, q[2] || 0); c.rotate(q[0] * Math.PI / 180); c.translate(-(q[1] || 0), -(q[2] || 0)); } });
+  const line = () => { c.strokeStyle = s.stroke; c.lineWidth = +s["stroke-width"] || 1; c.setLineDash((s["stroke-dasharray"] || "none") === "none" ? [] : s["stroke-dasharray"].split(/[ ,]+/).map(Number)); c.lineCap = s["stroke-linecap"] || "butt"; c.lineJoin = s["stroke-linejoin"] || "miter"; };
+  const paint = p => { if (s.fill !== "none") { c.fillStyle = s.fill || "#000"; c.fill(p); } if (s.stroke && s.stroke !== "none") { line(); const g = c.globalAlpha; c.globalAlpha = g * num("stroke-opacity", 1); c.stroke(p); c.globalAlpha = g; } }, t = n.tagName, P = new Path2D();
+  if (t === "g" || t === "svg") [...n.childNodes].forEach(k => inkOn(c, k, s));
+  else if (t === "rect") paint(boxP(num("x"), num("y"), num("width"), num("height"), num("rx")));
+  else if (t === "circle") { P.arc(num("cx"), num("cy"), num("r"), 0, 7); paint(P); } else if (t === "ellipse") { P.ellipse(num("cx"), num("cy"), num("rx"), num("ry"), 0, 0, 7); paint(P); }
+  else if (t === "line") { P.moveTo(num("x1"), num("y1")); P.lineTo(num("x2"), num("y2")); paint(P); } else if (t === "path") paint(new Path2D(a("d")));
+  else if (t === "text") {
+    c.font = `${s["font-weight"] || 500} ${s["font-size"] || 16}px ${FONTOF(s["font-family"])}`; c.textAlign = { middle: "center", end: "right" }[s["text-anchor"]] || "left"; c.fillStyle = s.fill || "#000"; if ("letterSpacing" in c && s["letter-spacing"]) c.letterSpacing = f1(parseFloat(s["letter-spacing"]) * s["font-size"]) + "px";
+    let y = num("y"); (n.children.length ? [...n.children] : [n]).forEach(k => { const x = k === n ? num("x") : +(k.getAttribute("x") || a("x")); if (k !== n) y += +(k.getAttribute("dy") || 0); if (s["paint-order"] === "stroke" && s.stroke) { line(); c.strokeText(k.textContent, x, y); } c.fillText(k.textContent, x, y); });
+  }
+  c.restore();
+}
+function boxP(x, y, w, h0, r) { const p = new Path2D(), q = Math.min(r || 0, w / 2, h0 / 2); p.moveTo(x + q, y); p.arcTo(x + w, y, x + w, y + h0, q); p.arcTo(x + w, y + h0, x, y + h0, q); p.arcTo(x, y + h0, x, y, q); p.arcTo(x, y, x + w, y, q); p.closePath(); return p; }
+const word = (c, t, x, y, s, w, col, al, f) => { c.font = `${w} ${s}px ${FONTOF(f)}`; c.textAlign = al || "left"; c.fillStyle = col; c.fillText(t, x, y); return c.measureText(t).width; };
+
+/* the table itself: felt, lines, name plates, cards and chips */
+function tableOn(c, view, seat, w) {
+  const was = [TS.view, TS.seat, TS.rot]; TS.view = view; TS.seat = seat || ""; TS.rot = seatIx(seat || TB.front.seat || SEATS[0].id); const G = geomT(w), P = {}, base = S("g", {}), ov = S("g", {}); SEATS.forEach((s, i) => P[s.id] = ringAt(G, mod9(i - TS.rot))); feltOn(base, G); OVER[view](ov, P, G); inkOn(c, base); inkOn(c, ov);
+  const chips = (n, x, y) => { for (let i = 0; i < n; i++) { c.fillStyle = FT0.gold; c.fill(boxP(x, y - 4 - i * 5, 18, 4, 1.5)); } }, gone = view === "contagion" && seat;
+  SEATS.forEach(s => {
+    const p = P[s.id], x = p[0] - G.pw / 2, y = p[1] - G.ph / 2, m = markOf(s), foot1 = atFoot(s.id), out = gone && s.id === seat, st = m[3], bad = out || st === "hit"; c.save(); if (st === "safe") c.globalAlpha = .6;
+    if (!foot1) TB.layers.forEach((l, k) => { const q = s.hand[l.id][0], x1 = x + 8 + k * 15, y1 = y - 17; c.lineWidth = 1.5; if (q === "own") { c.fillStyle = "#fff"; c.fill(boxP(x1, y1, 12, 19, 2)); } else { c.strokeStyle = q === "soon" ? "#fff" : "#6F93AB"; c.stroke(boxP(x1 + .75, y1 + .75, 10.5, 18, 2)); if (q === "soon") { c.fillStyle = "#fff"; c.fill(new Path2D(`M${x1 + 12} ${y1}v18h-12z`)); } } });
+    if (out) c.globalAlpha = .3; chips(Math.max(1, Math.round(s.cash.v / TB.chip)), foot1 ? x + G.pw + 10 : x + G.pw - 26, foot1 ? y + G.ph - 4 : y); c.globalAlpha = st === "safe" ? .6 : 1;
+    c.fillStyle = bad ? "#4A1530" : "#0A2233"; const bp = boxP(x, y, G.pw, G.ph, 6); c.fill(bp); c.lineWidth = 1.5; c.strokeStyle = bad || st === "nxt" ? FT0.clar : seat === s.id ? FT0.gold : "#3B6480"; c.setLineDash(st === "nxt" ? [4, 3] : []); c.stroke(bp); c.setLineDash([]);
+    const nw = word(c, oneName(s), x + 8, y + 18, 17, 700, "#fff", "left", HED); if (out) { c.fillRect(x + 8, y + 11, nw, 2); } word(c, coName(s.id), x + 8, y + 36, 14, 400, "#B9D3E4"); word(c, m[0], x + G.pw - 8, y + 36, 14, 700, m[2] ? FT0.clar : "#fff", "right");
+    if (s.kind === "dealer") { c.fillStyle = "#fff"; const q = new Path2D(); q.arc(x + G.pw - 17, y + 13, 10, 0, 7); c.fill(q); word(c, "D", x + G.pw - 17, y + 18, 14, 700, "#12324A", "center", HED); } c.restore();
+  });
+  const s = footSeat(), x0 = w / 2 - (G.hw * 5 + 20) / 2; c.save(); if (gone) c.globalAlpha = .35;
+  TB.layers.forEach((l, k) => { const q = s.hand[l.id][0], x = x0 + k * (G.hw + 5), y = G.handY, p = boxP(x, y, G.hw, G.hh, 6), own = q === "own"; c.fillStyle = own ? "#fff" : "#0F2E43"; c.fill(p); if (q === "soon") { c.save(); c.clip(p); c.fillStyle = "#3B6480"; c.fill(new Path2D(`M${x + G.hw} ${y + 18}v${G.hh}h${-G.hw}z`)); c.restore(); } if (!own) { c.lineWidth = 1.5; c.strokeStyle = q === "soon" ? "#fff" : "#6F93AB"; c.stroke(p); }
+    c.save(); c.translate(x + 7, y + 7); c.scale(.92, .92); const ic = new Path2D(LICON[l.id]); c.strokeStyle = c.fillStyle = own ? "#12324A" : "#B9D3E4"; c.lineWidth = 2; c.lineCap = c.lineJoin = "round"; if (l.id === "power") c.fill(ic); c.stroke(ic); c.restore(); word(c, l.n, x + 7, y + G.hh - 25, 14, 700, own ? "#12324A" : "#fff"); word(c, TB.held[q][0], x + 7, y + G.hh - 9, 14, 400, own ? "#12324A" : "#B9D3E4"); });
+  c.restore(); [TS.view, TS.seat, TS.rot] = was; return G.h;
+}
+/* a headline in even lines: each sentence on its own line when they fit, and no word left alone at the end */
+function evenT(t, max, z) {
+  const S1 = t.split(/(?<=[.?!]) (?=[A-Z])/), one = q => { let L = wrapT(q, max, z, 700, HED); for (let w = max - 8; L.length > 1 && w > max * .5; w -= 8) { const M = wrapT(q, w, z, 700, HED); if (M.length > L.length || M.some(l => tws(l, z, 700, HED) > max)) break; L = M; } return L; }; const A = S1.flatMap(one), B = one(t); return A.length <= B.length ? A : B;
+}
+/* the whole picture for one address */
+async function drawPic(x, v) {
+  const s = parse(x), n = s.mode === "news" && s.id && newsBy[s.id], c1 = s.seat && seatBy[s.seat], vw = viewBy[v || s.view || TB.front.view]; await Promise.all([document.fonts.load("700 30px Besley"), document.fonts.load('400 14px "Schibsted Grotesk"'), document.fonts.load('700 14px "Schibsted Grotesk"')]).catch(() => 0);
+  const e = document.createElement("canvas"); e.width = PICW * 2; e.height = PICH * 2; const c = e.getContext("2d"); c.scale(2, 2); c.fillStyle = "#12324A"; c.fillRect(0, 0, PICW, PICH); c.textBaseline = "alphabetic";
+  const m = 24, q = n ? whenOf(n) : c1 ? `${c1.boss}, ${coName(c1.id)}` : vw.q, t = n ? n.title : c1 ? ANSWER[vw.id](c1).h : viewH(vw), sizes = [[36, 40], [32, 36], [29, 33], [26, 30]], fit = sizes.find(([z]) => evenT(t, PICW - m * 2, z).length <= (z > 30 ? 2 : 3)) || sizes[3], L = evenT(t, PICW - m * 2, fit[0]);
+  c.save(); c.translate(m, 19); c.scale(.75, .75); c.strokeStyle = c.fillStyle = "#fff"; c.lineWidth = 4.6; c.lineCap = c.lineJoin = "round"; c.stroke(new Path2D("M4 26V20H12V13H20V7H25")); const dt = new Path2D(); dt.arc(26, 7, 4.6, 0, 7); c.fill(dt); c.restore(); word(c, "Metriqs", m + 31, 39, 23, 700, "#fff", "left", HED); word(c, longDate(DATA.meta.asOf), PICW - m, 38, 14, 400, "#B9D3E4", "right");
+  word(c, q, m, 74, 16, 400, "#B9D3E4"); let y = 82 + fit[0]; L.forEach(l => { word(c, l, m, y, fit[0], 700, "#fff", "left", HED); y += fit[1]; }); y -= fit[1] - 16;
+  const say = n ? n.sum : c1 && vw.key2 || vw.key, foot = wrapT(say, n ? PICW - m * 2 : 392, n ? 19 : 14, 400), lh = n ? 26 : 18, y1 = PICH - 22 - (n ? 34 : 0) - (foot.length - 1) * lh, room = y1 - (n ? 40 : 26) - y;
+  if (n) { const r = FIG[n.fig || "table"](PICW - m * 2, n, DK, { mini: false, h: 0 }); if (r) { const k = Math.min(1, room / r.h); c.save(); c.translate(m + (PICW - m * 2) * (1 - k) / 2, y + Math.max(8, (room - r.h * k) / 2)); c.scale(k, k); inkOn(c, r.g); c.restore(); } }
+  else { const h1 = geomT(PICW).h, k = Math.min(1, room / h1); c.save(); c.translate(PICW * (1 - k) / 2, y + (room - h1 * k) / 2); c.scale(k, k); tableOn(c, vw.id, s.seat, PICW); c.restore(); }
+  foot.forEach((l, i) => word(c, l, m, y1 + i * lh, n ? 19 : 14, 400, n ? "#fff" : "#B9D3E4")); word(c, "metriqs.io", PICW - m, PICH - 22, 19, 700, "#fff", "right"); return e;
+}
+/* the phone's own share sheet when there is one. Otherwise the picture opens, ready to save */
+let picE = null;
+async function sharePic(b) {
+  const x = b.dataset.pic, v = b.dataset.v, say = b.textContent; b.textContent = "Drawing"; let blob; try { const e = await drawPic(x, v); blob = await new Promise(r => e.toBlob(r, "image/png")); } finally { b.textContent = say; } if (!blob) return;
+  const f = new File([blob], `metriqs-${x}${v && !x.startsWith("news") && !x.endsWith(v) ? "-" + v : ""}.png`, { type: "image/png" });
+  if (matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: xText(x, v) + "\n\nhttps://metriqs.io" + pathOf(x) }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  const u = URL.createObjectURL(blob); if (picE) picE.remove(); picE = h("dialog", { id: "pic", "aria-label": "Picture to share" }, h("img", { src: u, alt: xText(x, v), width: PICW, height: PICH }), h("div", { cls: "shr" }, h("a", { cls: "x", href: u, download: f.name }, "Save the picture"), h("a", { cls: "x", href: xLink(x, v), target: "_blank", rel: "noopener" }, "Post on X"), h("button", { cls: "x", type: "button", on: () => picE.close() }, "Close")), h("p", { cls: "note" }, "On a phone, press and hold the picture to save it."));
+  picE.addEventListener("close", () => { URL.revokeObjectURL(u); picE.remove(); picE = null; }); picE.addEventListener("click", e => { if (e.target === picE) picE.close(); }); document.body.append(picE); picE.showModal();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-pic]"); if (b) sharePic(b); });
+
 /* ---------- preview cards: the picture X and other sites show beside a link. Only drawn when tools/cards.py asks for them ---------- */
 const labBoard = l => DATA.meta.boards.map(BD).find(B => B.id !== "votes" && B.rank.some(r => r.lab === l)) || BD("votes");
 function cardView(x) {
-  const s = parse(x), m = metaOf(x), n = s.mode === "company" && byId[s.id], l = s.mode === "link" && byN[s.n], q0 = s.mode === "news" && s.id ? newsBy[s.id] : s.mode === "home" ? LEAD : null, P = BD(s.board || DATA.meta.open), art = h("div", { cls: "ca" });
+  const s = parse(x), m = metaOf(x), n = s.mode === "company" && byId[s.id], l = s.mode === "link" && byN[s.n], q0 = s.mode === "news" && s.id ? newsBy[s.id] : null, P = BD(s.board || DATA.meta.open), art = h("div", { cls: "ca" });
+  if (s.mode === "home") {
+    const v = viewBy[s.view || TB.front.view], c1 = s.seat && seatBy[s.seat], t = c1 ? ANSWER[v.id](c1).h : viewH(v), W1 = 330, room = c1 && v.id !== "contagion" ? 96 : 168; let F = 36; while (F > 18 && evenT(t, W1, F).length * F * 1.1 > room) F -= 1;
+    document.body.classList.add("cardm"); page.replaceChildren(); document.body.append(h("div", { cls: "cv tcard" + (c1 && v.id !== "contagion" ? " withh" : "") }, h("div", { cls: "felt", id: "felt" }), h("div", { cls: "tct" }, h("div", { cls: "cb" }, $(".brand svg").cloneNode(true), "Metriqs"), h("p", {}, c1 ? `${c1.boss}, ${coName(c1.id)}` : v.q), h("strong", { css: `font-size:${F}px` }, evenT(t, W1, F).map((l, i) => [i ? h("br") : null, l])))));
+    buildT(); TS.view = v.id; TS.seat = s.seat || ""; TS.rot = seatIx(s.seat || TB.front.seat || SEATS[0].id); paintT(); return;
+  }
   document.body.classList.add("cardm"); const onMap = !PAGES[s.mode]; document.body.classList.toggle("onmap", onMap);
   let big = "", t = m.t, d = "";
-  if (q0) { t = q0.title; d = s.mode === "home" ? "News and analysis on the race to AGI" : q0.when; }
+  if (q0) { t = q0.title; d = q0.when; }
   else if (s.mode === "news") { t = "The race to AGI: what happened, and why"; }
   else if (s.mode === "words") { t = "The words of the AI race, in plain English"; }
   else if (s.mode === "flows") { t = "Money in, money out"; d = "Who funds OpenAI and Anthropic, and who they pay"; }
@@ -1240,8 +1614,8 @@ function cardView(x) {
 
 /* ---------- start ---------- */
 if (CARD) cardView(here()); else {
-  const y = PATHS && history.state && history.state.y; layout(); go(parse(here()), true); if (y && view !== "money") setY(y); /* a reload keeps its place */
-  if (PATHS) addEventListener("pagehide", () => { try { history.replaceState({ y: view === "money" ? 0 : getY() }, ""); } catch (e) {} });
+  const y = PATHS && history.state && history.state.y; layout(); go(withView(here(), PATHS ? history.state : null), true); if (y && view !== "money") setY(y); /* a reload keeps its place */
+  if (PATHS) addEventListener("pagehide", () => { try { history.replaceState({ ...history.state, y: view === "money" ? 0 : getY() }, ""); } catch (e) {} });
 }
 
 })();

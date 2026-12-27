@@ -7,16 +7,16 @@ const src = f => fs.readFileSync(p.join(ROOT, "src", f), "utf8"), js = f => JSON
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /* one bundle of figures, so the page needs a single request */
 const meta = js("meta"), boards = {}; meta.boards.forEach(b => boards[b] = js("board-" + b));
-const DATA = Object.assign({}, js("map"), { meta, boards, labs: js("labs"), nodes: js("companies"), links: js("links"), sources: js("sources"), stories: js("stories"), game: js("game"), claims: js("claims"), changes: js("changes"), goal: js("goal"), news: js("news"), glossary: js("glossary") });
+const DATA = Object.assign({}, js("map"), { meta, boards, labs: js("labs"), nodes: js("companies"), links: js("links"), sources: js("sources"), stories: js("stories"), game: js("game"), claims: js("claims"), changes: js("changes"), goal: js("goal"), news: js("news"), glossary: js("glossary"), table: js("table") });
 const data = JSON.stringify(DATA), geo = src("geo.js").replace("/*LAYOUT*/", () => src("layout.json")), css = src("style.css");
-const code = src("load.js").replace("/*CODE*/", () => [geo, src("addr.js"), src("words.js"), src("text.js"), src("map.js"), src("figs.js"), src("flow.js"), src("site.js"), src("goal.js"), src("pages.js"), src("ui.js"), src("card.js"), src("start.js")].join("\n"));
-const X = new Function("DATA", geo + src("addr.js") + src("words.js") + src("text.js") + ";return { allAddrs, metaOf, titleOf, parse, pathOf, longDate, menuHtml, homeHtml, newsHtml, storyHtml, wordsHtml, flowsHtml, plain, newsBy, newest, lk, setRef: f => HREF = f };")(JSON.parse(data));
+const code = src("load.js").replace("/*CODE*/", () => [geo, src("addr.js"), src("words.js"), src("text.js"), src("seat.js"), src("map.js"), src("figs.js"), src("flow.js"), src("table.js"), src("site.js"), src("goal.js"), src("pages.js"), src("ui.js"), src("pic.js"), src("card.js"), src("start.js")].join("\n"));
+const X = new Function("DATA", geo + src("addr.js") + src("words.js") + src("text.js") + src("seat.js") + ";return { allAddrs, metaOf, titleOf, parse, pathOf, longDate, menuHtml, homeHtml, newsHtml, storyHtml, wordsHtml, flowsHtml, plain, newsBy, newest, lk, setRef: f => HREF = f , brokenHeads, xText, addrOf, TB, SEATS, seatBy, coName, viewH, labSeats, bestOfLab};")(JSON.parse(data));
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"], day = d => { const q = new Date(d + "T00:00:00Z"); return `${q.getUTCDate()} ${MON[q.getUTCMonth()]} ${q.getUTCFullYear()}`; };
 const cardOf = x => { const f = p.join(ROOT, "cards", x + ".png"); return fs.existsSync(f) ? `/cards/${x}.png?v=${tag(fs.readFileSync(f))}` : null; };
 const shell = src("shell.html"), fill = o => shell.replace(/\{\{(\w+)\}\}/g, (_, k) => { if (o[k] == null) throw new Error("shell needs " + k); return o[k]; });
-const partOf = x => { const m = X.parse(x).mode; return { home: "home", news: "home", words: "", frontier: "frontier", game: "game", goal: "goal", sources: "" }[m] ?? "money"; };
+const partOf = x => { const m = X.parse(x).mode; return { home: "home", news: "news", words: "", frontier: "frontier", game: "game", goal: "goal", sources: "" }[m] ?? "money"; };
 /* pages made of words are built in full, so they read without scripts. The rest get their title and description */
-const textOf = x => { const s = X.parse(x); return { home: () => X.homeHtml(), news: () => s.id ? X.storyHtml(X.newsBy[s.id]) : X.newsHtml(), words: () => X.wordsHtml(), flows: () => X.flowsHtml() }[s.mode]; };
+const textOf = x => { const s = X.parse(x); return { home: () => X.homeHtml(s, true), news: () => s.id ? X.storyHtml(X.newsBy[s.id]) : X.newsHtml(), words: () => X.wordsHtml(), flows: () => X.flowsHtml() }[s.mode]; };
 /* one page. root is "/" on the domain and "" in a preview */
 function pageOf(x, live) {
   const m = X.metaOf(x), part = partOf(x), root = live ? "/" : "", t = X.titleOf(x), url = SITE + X.pathOf(x), card = live && (cardOf(x) || cardOf("home")), to = a => live ? X.pathOf(a) : "#" + a, n = X.newsBy[X.parse(x).mode === "news" && X.parse(x).id]; X.setRef(to); const full = textOf(x);
@@ -45,6 +45,13 @@ else {
   out["robots.txt"] = `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`;
   out["sitemap.xml"] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${A.map(X.pathOf).map(u => `<url><loc>${SITE + u}</loc><lastmod>${meta.asOf}</lastmod></url>`).join("\n")}\n</urlset>\n`;
 }
+/* the state of the table in one small file. The news run reads it first, so it knows what the site already says */
+if (pi < 0) { X.setRef(X.pathOf); const N = js("news"), S0 = js("sources"), full = a => SITE + X.pathOf(a), G = r => r ? { grade: r.g, outlook: r.o } : null;
+  out["state.json"] = JSON.stringify({ about: "What metriqs.io says today. Read this before looking for news. Everything here is already on the site.", asOf: meta.asOf, questions: X.TB.views.map(v => ({ id: v.id, question: v.q, answer: X.plain(X.viewH(v)), page: full(v.id === X.TB.front.view ? "home" : "table-" + v.id) })), scores: X.labSeats().map(s => { const r = X.bestOfLab(s.lab); return { lab: s.lab, player: s.id, model: r.m, score: Math.round(r.v * 10) / 10, released: r.d }; }), scoresRead: boards.overall.asOf,
+    players: X.SEATS.map(s => ({ id: s.id, company: X.coName(s.id), chief: s.boss, cards: Object.fromEntries(X.TB.layers.map(l => [l.id, s.hand[l.id][0]])), sp: G(s.rating) })), neoclouds: X.TB.desk.map(i => ({ id: i, company: X.coName(i), sp: G(X.TB.neo[i].rating) })), others: js("companies").filter(c => !c.funds && !X.seatBy[c.id] && !X.TB.desk.includes(c.id)).map(c => c.id), next: X.TB.next.map(n => ({ date: n.d, title: n.t })), stories: N.map(n => ({ id: n.id, date: n.d, title: n.title, sources: n.src.map(([k]) => S0[k].url) })) }, null, 1) + "\n"; }
+/* the headlines still have to be true, every post has to fit on X, and every link inside the table has to lead somewhere */
+{ const B = X.brokenHeads(), P = [...X.TB.views.map(v => [v.id === X.TB.front.view ? "home" : "table-" + v.id, v.id]), ...X.SEATS.flatMap(s => X.TB.views.map(v => [(v.id === "contagion" ? "fold-" : "seat-") + s.id, v.id])), ...js("news").map(n => ["news-" + n.id])]; X.setRef(X.pathOf);
+  P.forEach(([a, v]) => { const n = X.xText(a, v).length; if (n > 255) B.push(`the post for ${a}${v ? ", " + v : ""} has ${n} characters, and 255 is the most that leaves room for the address`); }); [...X.TB.views.flatMap(v => v.to.map(t => t[0])), ...X.TB.next.map(n => n.to)].forEach(a => { if (X.addrOf(X.parse(a)) !== a) B.push(`no page has the address ${a}`); }); if (B.length) throw new Error("the words and the figures no longer agree\n  " + B.join("\n  ")); }
 /* house rules that hold for every word on the site */
 for (const f in out) { if (/\u2014/.test(out[f].replace(/\\u2014/g, ""))) throw new Error("long dash in " + f); if (/undefined|\[object |\bNaN\b/.test(f.endsWith(".html") ? out[f] : "")) throw new Error("broken text in " + f); }
 /* folders this build owns: anything in them that it did not write is out of date */

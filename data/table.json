@@ -1,0 +1,1072 @@
+{
+ "asOf": "2026-12-27",
+ "front": {
+  "view": "closest",
+  "seat": ""
+ },
+ "chip": 50,
+ "cake": {
+  "src": "CAKE"
+ },
+ "layers": [
+  {
+   "id": "power",
+   "n": "Power",
+   "x": "Electricity, and the plants that make it"
+  },
+  {
+   "id": "chips",
+   "n": "Chips",
+   "x": "The processors that do the work"
+  },
+  {
+   "id": "sites",
+   "n": "Sites",
+   "x": "Data centres, full of those chips"
+  },
+  {
+   "id": "models",
+   "n": "Models",
+   "x": "The AI itself"
+  },
+  {
+   "id": "apps",
+   "n": "Apps",
+   "x": "What people and firms use and pay for"
+  }
+ ],
+ "held": {
+  "own": [
+   "Owns",
+   "Has its own, in use today"
+  ],
+  "soon": [
+   "Coming",
+   "Its own is on the way, not yet in use"
+  ],
+  "rent": [
+   "Rents",
+   "Buys or rents it from others"
+  ],
+  "none": [
+   "None",
+   "None found in a document we could open"
+  ]
+ },
+ "seats": [
+  {
+   "id": "openai",
+   "boss": "Sam Altman",
+   "last": "Altman",
+   "lab": "openai",
+   "kind": "lab",
+   "hand": {
+    "power": [
+     "soon",
+     "Put $500m into SB Energy, which is building it a site in Texas. They plan new power plants for it.",
+     "OAISB",
+     "second paragraph"
+    ],
+    "chips": [
+     "soon",
+     "Designed a chip called Jalapeño with Broadcom. First use was planned by the end of 2026. Until then it runs on other companies' chips.",
+     "OAIJ",
+     "multi-generation platform section"
+    ],
+    "sites": [
+     "rent",
+     "Rents from Microsoft, Oracle, Amazon and CoreWeave, among others.",
+     "MSB25",
+     "terms list"
+    ],
+    "models": [
+     "own",
+     "GPT-Ada is its best. It launched on 21 December, for invited partners only.",
+     "OAIVOY",
+     ""
+    ],
+    "apps": [
+     "own",
+     "ChatGPT and Codex.",
+     "OAIJ",
+     "inference platform section"
+    ]
+   },
+   "cash": {
+    "v": 130,
+    "t": "Its finance chief's own figure, given in December. There are no public accounts to check it against.",
+    "src": "TNWBILL",
+    "loc": "Cash today section",
+    "press": 1
+   },
+   "cover": {
+    "k": "none",
+    "src": "TNWBILL",
+    "loc": "first two paragraphs",
+    "press": 1,
+    "rows": [
+     [
+      "Accounts",
+      "None",
+      "OpenAI is private and publishes no accounts, so nobody outside can check what it earns against what it owes."
+     ],
+     [
+      "Computing bill",
+      "$90bn",
+      "At least this much in 2027, by the estimate of The Information, a news site. OpenAI has not confirmed it."
+     ]
+    ]
+   },
+   "rating": null
+  },
+  {
+   "id": "microsoft",
+   "boss": "Satya Nadella",
+   "last": "Nadella",
+   "kind": "builder",
+   "close": [
+    "Microsoft trains models of its own, but we keep no score for them. Its biggest stake in this race is OpenAI. It owns about 24% of it.",
+    "MSFT",
+    ""
+   ],
+   "hand": {
+    "power": [
+     "rent",
+     "Buys nuclear power from Constellation: about 835 megawatts, for 20 years.",
+     "CEGC",
+     "summary and first paragraph"
+    ],
+    "chips": [
+     "own",
+     "Its own Maia 200 chip is running in a data centre in Iowa. It buys other companies' chips as well.",
+     "MAIA",
+     "third paragraph"
+    ],
+    "sites": [
+     "own",
+     "Spent $39.4bn on property and equipment in three months.",
+     "MSFT",
+     "Cash flow statement, p.6"
+    ],
+    "models": [
+     "own",
+     "Has a team building in-house models. It also sells OpenAI's.",
+     "MAIA",
+     "second paragraph"
+    ],
+    "apps": [
+     "own",
+     "Microsoft 365 Copilot, sold to offices that already use its software.",
+     "MAIA",
+     "second paragraph"
+    ]
+   },
+   "cash": {
+    "v": 64.509,
+    "t": "Cash and short-term investments on 30 September 2026.",
+    "src": "MSFT",
+    "loc": "Balance sheet"
+   },
+   "cover": {
+    "k": "ratio",
+    "in": 58.0,
+    "out": 39.367,
+    "when": "Three months to 30 September 2026",
+    "src": "MSFT",
+    "loc": "Cash flow statement, p.6"
+   },
+   "rating": {
+    "g": "AAA",
+    "o": "stable",
+    "src": "SPOUT"
+   },
+   "closeH": "Microsoft is in the race mainly through OpenAI."
+  },
+  {
+   "id": "oracle",
+   "boss": "Clay Magouyrk and Mike Sicilia",
+   "last": "Magouyrk, Sicilia",
+   "kind": "builder",
+   "two": 1,
+   "close": [
+    "Oracle trains no model that we score. It builds data centres for those who do. OpenAI says its deal with Oracle is worth over $300bn.",
+    "OAI",
+    "Oracle paragraph"
+   ],
+   "hand": {
+    "power": [
+     "none",
+     "No power deal of its own found in a document we could open.",
+     "ORCL",
+     ""
+    ],
+    "chips": [
+     "rent",
+     "Buys them. It has sold its stake in Ampere, a chip designer.",
+     "ORCL",
+     "Note 1, Non-Operating Income"
+    ],
+    "sites": [
+     "own",
+     "Spent $59.3bn on building in six months.",
+     "ORCL",
+     "Cash flow statement, p.5"
+    ],
+    "models": [
+     "none",
+     "No model of its own on the index we use.",
+     "EPOCH",
+     ""
+    ],
+    "apps": [
+     "own",
+     "Business software, sold to companies for decades.",
+     "ORCL",
+     ""
+    ]
+   },
+   "cash": {
+    "v": 34.738,
+    "t": "Cash and securities on 30 November 2026.",
+    "src": "ORCL",
+    "loc": "Balance sheet"
+   },
+   "cover": {
+    "k": "ratio",
+    "in": 29.51,
+    "out": 59.324,
+    "when": "Six months to 30 November 2026",
+    "src": "ORCL",
+    "loc": "Cash flow statement, p.5",
+    "inT": "$11.9bn of it came from customers paying in advance."
+   },
+   "rating": {
+    "g": "BBB-",
+    "o": "stable",
+    "src": "SPOUT",
+    "t": "Cut one step in July. One more step down would make it junk."
+   },
+   "desk": [
+    "Builds and rents out data centres itself. It has $638bn of signed contracts still to deliver.",
+    "ORCL",
+    "Note 1"
+   ],
+   "closeH": "Oracle builds for the race. It trains no model of its own."
+  },
+  {
+   "id": "nvidia",
+   "boss": "Jensen Huang",
+   "last": "Huang",
+   "kind": "dealer",
+   "close": [
+    "Nvidia sells chips to nearly everyone here. In December its chief executive said it would build leading models too. We keep no score for them yet.",
+    "SULAT",
+    "quoting the podcast"
+   ],
+   "hand": {
+    "power": [
+     "none",
+     "No power deal of its own found in a document we could open.",
+     "NVDA",
+     ""
+    ],
+    "chips": [
+     "own",
+     "Sold $271.9bn of data centre products in nine months.",
+     "NVDA",
+     ""
+    ],
+    "sites": [
+     "rent",
+     "Rents cloud computers for its own research. It has promised to pay $28bn for them.",
+     "NVDA",
+     "Note 10, Cloud service agreements"
+    ],
+    "models": [
+     "own",
+     "Nemotron and other open models, which anyone can download.",
+     "NVDA",
+     "Note 10, Cloud service agreements"
+    ],
+    "apps": [
+     "none",
+     "It sells to the other players, not to the public.",
+     "NVDA",
+     ""
+    ]
+   },
+   "cash": {
+    "v": 97.731,
+    "t": "Cash and securities on 25 October 2026. $44.2bn of it is shares in listed companies.",
+    "src": "NVDA",
+    "loc": "Balance sheet, p.5"
+   },
+   "cover": {
+    "k": "ratio",
+    "in": 122.675,
+    "out": 8.856,
+    "when": "Nine months to 25 October 2026",
+    "src": "NVDA",
+    "loc": "Cash flow statement, p.8",
+    "extra": [
+     "Shares bought",
+     "$58.1bn",
+     "Far more than it spent on building. These are shares in other companies."
+    ]
+   },
+   "rating": {
+    "g": "AA-",
+    "o": "negative",
+    "src": "SPNV",
+    "t": "Cut one step on 22 December."
+   },
+   "closeH": "Nvidia sells the chips the labs race on."
+  },
+  {
+   "id": "amazon",
+   "boss": "Andy Jassy",
+   "last": "Jassy",
+   "lab": "amazon",
+   "kind": "builder",
+   "hand": {
+    "power": [
+     "rent",
+     "Buys nuclear power from Talen, for about $18bn.",
+     "TLNS",
+     ""
+    ],
+    "chips": [
+     "own",
+     "Its own Trainium chips help run Claude. It sells other makers' chips too.",
+     "ANT",
+     "p.142"
+    ],
+    "sites": [
+     "own",
+     "Spent $175.7bn on property and equipment in nine months, the most at the table.",
+     "AMZN",
+     "Cash flow statement, p.3"
+    ],
+    "models": [
+     "own",
+     "Amazon Ergo, released on 1 December.",
+     "EPOCH",
+     ""
+    ],
+    "apps": [
+     "own",
+     "Its shops, and Alexa.",
+     "AMZN",
+     ""
+    ]
+   },
+   "cash": {
+    "v": 114.226,
+    "t": "Cash and securities on 30 September 2026.",
+    "src": "AMZN",
+    "loc": "Balance sheet"
+   },
+   "cover": {
+    "k": "ratio",
+    "in": 113.841,
+    "out": 175.67,
+    "when": "Nine months to 30 September 2026",
+    "src": "AMZN",
+    "loc": "Cash flow statement, p.3",
+    "extra": [
+     "New loans",
+     "$115bn",
+     "Borrowed over the same months. A year earlier it was $0.7bn."
+    ]
+   },
+   "rating": {
+    "g": "AA",
+    "o": "stable",
+    "src": "SPOUT"
+   },
+   "desk": [
+    "Runs a big cloud of its own, and rents it to both leaders.",
+    "AMZN",
+    "p.10"
+   ]
+  },
+  {
+   "id": "google",
+   "boss": "Sundar Pichai",
+   "last": "Pichai",
+   "lab": "google",
+   "kind": "builder",
+   "hand": {
+    "power": [
+     "own",
+     "Bought Intersect, which builds power plants beside data centres, for $5.9bn in March.",
+     "GOOG",
+     "Note 8"
+    ],
+    "chips": [
+     "own",
+     "Designs its own chips, called TPUs, and now sells them to others.",
+     "GOOG",
+     "Revenue note"
+    ],
+    "sites": [
+     "own",
+     "Spent $132.0bn on property and equipment in nine months.",
+     "GOOG",
+     "Cash flow statement, p.9"
+    ],
+    "models": [
+     "own",
+     "Gemini 4 Neon is its best.",
+     "EPOCH",
+     ""
+    ],
+    "apps": [
+     "own",
+     "Search, YouTube, Android and Gemini.",
+     "GOOG",
+     ""
+    ]
+   },
+   "cash": {
+    "v": 265.098,
+    "t": "Cash and securities on 30 September 2026. S&P says $75.2bn of it is SpaceX shares, which it cannot sell until 2027.",
+    "src": "GOOG",
+    "loc": "Balance sheet, p.4",
+    "src2": "SPGOOG"
+   },
+   "cover": {
+    "k": "ratio",
+    "in": 127.149,
+    "out": 131.953,
+    "when": "Nine months to 30 September 2026",
+    "src": "GOOG",
+    "loc": "Cash flow statement, p.9",
+    "extra": [
+     "New money",
+     "",
+     "It raised $85.2bn of debt and sold $61.9bn of new shares over the same months."
+    ]
+   },
+   "rating": {
+    "g": "AA+",
+    "o": "stable",
+    "src": "SPOUT"
+   },
+   "desk": [
+    "Runs a big cloud of its own, and rents it to Anthropic.",
+    "ANT",
+    "pp.178-179"
+   ]
+  },
+  {
+   "id": "spacex",
+   "boss": "Elon Musk",
+   "last": "Musk",
+   "lab": "xai",
+   "kind": "builder",
+   "hand": {
+    "power": [
+     "own",
+     "Runs its own gas turbines at one of its AI sites. A lawsuit is trying to stop them.",
+     "SPCX",
+     "Legal proceedings"
+    ],
+    "chips": [
+     "rent",
+     "Buys them. Its filing lists graphics chips among the things it has to find enough of.",
+     "SPCX",
+     "p.3"
+    ],
+    "sites": [
+     "own",
+     "Spent $40.0bn on its AI unit in nine months.",
+     "SPCX",
+     "Segment note"
+    ],
+    "models": [
+     "own",
+     "Grok 4.6 has its best score.",
+     "EPOCH",
+     ""
+    ],
+    "apps": [
+     "own",
+     "X and Grok.",
+     "SPCX",
+     ""
+    ]
+   },
+   "cash": {
+    "v": 89.855,
+    "t": "Cash and securities for the whole company on 30 September 2026.",
+    "src": "SPCX",
+    "loc": "Balance sheet, p.4"
+   },
+   "cover": {
+    "k": "ratio",
+    "in": 13.097,
+    "out": 48.069,
+    "when": "Nine months to 30 September 2026, for the whole company",
+    "src": "SPCX",
+    "loc": "Cash flow statement, p.9",
+    "extra": [
+     "New money",
+     "$85.7bn",
+     "Raised when it listed in June."
+    ]
+   },
+   "rating": {
+    "g": "BBB",
+    "o": "stable",
+    "src": "SPOUT"
+   },
+   "desk": [
+    "Acts as a landlord itself. Anthropic has agreed to pay it up to $120.5bn for computers.",
+    "ANT",
+    "p.179"
+   ]
+  },
+  {
+   "id": "meta",
+   "boss": "Mark Zuckerberg",
+   "last": "Zuckerberg",
+   "lab": "meta",
+   "kind": "builder",
+   "hand": {
+    "power": [
+     "rent",
+     "Buys nuclear power from Constellation and Vistra, for 20 years.",
+     "VSTM",
+     ""
+    ],
+    "chips": [
+     "own",
+     "Has hundreds of thousands of its own MTIA chips at work. It buys from others as well.",
+     "MTIA",
+     "A Custom Solution"
+    ],
+    "sites": [
+     "own",
+     "Spent $83.1bn on property and equipment in nine months. It rents from neoclouds too.",
+     "META",
+     "Cash flow statement, p.10"
+    ],
+    "models": [
+     "own",
+     "Muse Wonder is its best.",
+     "EPOCH",
+     ""
+    ],
+    "apps": [
+     "own",
+     "Facebook, Instagram and WhatsApp.",
+     "META",
+     ""
+    ]
+   },
+   "cash": {
+    "v": 82.449,
+    "t": "Cash and securities on 30 September 2026.",
+    "src": "META",
+    "loc": "Balance sheet"
+   },
+   "cover": {
+    "k": "ratio",
+    "in": 96.873,
+    "out": 83.055,
+    "when": "Nine months to 30 September 2026",
+    "src": "META",
+    "loc": "Cash flow statement, p.10",
+    "extra": [
+     "Buybacks",
+     "None",
+     "It bought back no shares of its own over the same months."
+    ]
+   },
+   "rating": {
+    "g": "AA-",
+    "o": "negative",
+    "src": "SPOUT",
+    "t": "It turned negative on 30 October."
+   }
+  },
+  {
+   "id": "anthropic",
+   "boss": "Dario Amodei",
+   "last": "Amodei",
+   "lab": "anthropic",
+   "kind": "lab",
+   "hand": {
+    "power": [
+     "none",
+     "No power deal of its own found in a document we could open.",
+     "ANT",
+     ""
+    ],
+    "chips": [
+     "rent",
+     "Runs on four makers' chips: Amazon, Google, Nvidia and AMD.",
+     "ANT",
+     "p.142"
+    ],
+    "sites": [
+     "rent",
+     "Rents nearly everything. It spent $0.9bn on property of its own in nine months.",
+     "ANT",
+     "Cash flow statement"
+    ],
+    "models": [
+     "own",
+     "Claude Opus 5.6 is its best. It came out on 21 December.",
+     "ANTOPUS",
+     ""
+    ],
+    "apps": [
+     "own",
+     "Claude, and tools for programmers and offices.",
+     "ANT",
+     ""
+    ]
+   },
+   "cash": {
+    "v": 131.9,
+    "t": "Cash and short-term investments on 30 September 2026, before its share sale raised about $105bn more.",
+    "src": "ANT",
+    "loc": "p.143"
+   },
+   "cover": {
+    "k": "bill",
+    "have": 146.6,
+    "due": 70.7,
+    "when": "30 September 2026, before the share sale",
+    "src": "ANT",
+    "loc": "p.143",
+    "rows": [
+     [
+      "To hand",
+      "$147bn",
+      "At the end of September, counting a $14.8bn loan it had not used. Its share sale has raised about $105bn more since."
+     ],
+     [
+      "Due in a year",
+      "$70.7bn",
+      "Bills that fall due within 12 months."
+     ],
+     [
+      "Promised in all",
+      "$901bn",
+      "About half of it is due by the end of 2030."
+     ]
+    ]
+   },
+   "rating": null
+  }
+ ],
+ "desk": [
+  "coreweave",
+  "nebius",
+  "nscale",
+  "lambda",
+  "crusoe",
+  "fluidstack"
+ ],
+ "neo": {
+  "coreweave": {
+   "t": "Earned $5.6bn and spent $23.6bn on building in nine months. It has $10.6bn of debt due within a year, and $4.1bn of cash.",
+   "src": "CRWV",
+   "loc": "Balance sheet and cash flow statement",
+   "rating": {
+    "g": "B+",
+    "o": "positive",
+    "src": "SPCW"
+   }
+  },
+  "nebius": {
+   "t": "Its first big contract was with Microsoft, in 2025. Meta followed.",
+   "src": "NEBMS",
+   "loc": ""
+  },
+  "nscale": {
+   "t": "Has stopped building Anthropic's site until it finds the money.",
+   "src": "TNWNS",
+   "loc": "",
+   "press": 1,
+   "to": "news-nscale-pause"
+  },
+  "lambda": {
+   "t": "Anthropic has promised it about $41.3bn.",
+   "src": "ANT",
+   "loc": "p.179"
+  },
+  "crusoe": {
+   "t": "Built the Texas campus where OpenAI trained GPT-6 Astra. Nvidia is an investor.",
+   "src": "CRUF",
+   "loc": ""
+  },
+  "fluidstack": {
+   "t": "Runs data centres for Anthropic. Neither has published the amount.",
+   "src": "ANT",
+   "loc": "p.213"
+  }
+ },
+ "back": {
+  "v": 32,
+  "src": "NVDA",
+  "loc": "Note 10, Additional Commitments"
+ },
+ "stake": {
+  "now": 58.1,
+  "then": 4.952,
+  "src": "NVDA",
+  "loc": "Cash flow statement, p.8"
+ },
+ "ladder": {
+  "src": "SPDEF",
+  "loc": "Table 24",
+  "rows": [
+   [
+    "AAA",
+    0.67
+   ],
+   [
+    "AA",
+    0.65
+   ],
+   [
+    "A",
+    1.03
+   ],
+   [
+    "BBB",
+    2.86
+   ],
+   [
+    "BB",
+    10.44
+   ],
+   [
+    "B",
+    22.02
+   ],
+   [
+    "CCC or lower",
+    50.43
+   ]
+  ]
+ },
+ "views": [
+  {
+   "id": "closest",
+   "tab": "Closest",
+   "q": "Who is winning the race to AGI?",
+   "h": "{front:h}",
+   "p": [
+    "{front:p}",
+    "How close is that to [[agi|AGI]]? Nobody can measure it, because there is no agreed test. The dates people give run from \"already here\" to 2047. {due}"
+   ],
+   "src": [
+    [
+     "EPOCH",
+     "read 27 December"
+    ],
+    [
+     "TIME26",
+     ""
+    ],
+    [
+     "SURVEY",
+     "abstract"
+    ]
+   ],
+   "to": [
+    [
+     "frontier-overall",
+     "Every model, ranked"
+    ],
+    [
+     "goal",
+     "Every date given for AGI"
+    ]
+   ],
+   "post": "{front:post}",
+   "key": "Figures are scores on Epoch's index. Rings show how far behind the front a lab is."
+  },
+  {
+   "id": "layers",
+   "tab": "Layers",
+   "q": "Who owns the five layers?",
+   "h": "Google holds all five cards. The two leaders hold two each.",
+   "p": [
+    "Nvidia's chief executive calls AI a five-layer cake: power, chips, data centres, models and apps. We turned his layers into a hand of cards. A white card means the company has its own, in use today. An outline means it rents, buys or goes without.",
+    "OpenAI and Anthropic lead the race with two cards each. They pay others for nearly everything under the model. Google comes third and owns the lot. OpenAI has two more cards on the way: a chip of its own, and a site in Texas with new power plants."
+   ],
+   "src": [
+    [
+     "CAKE",
+     "Jensen Huang's five layers"
+    ],
+    [
+     "GOOG",
+     "Notes 2 and 8"
+    ],
+    [
+     "ANT",
+     "pp.142 and 143"
+    ],
+    [
+     "OAIJ",
+     ""
+    ],
+    [
+     "OAISB",
+     ""
+    ]
+   ],
+   "to": [
+    [
+     "money",
+     "The money map, level by level"
+    ]
+   ],
+   "post": "Jensen Huang calls AI a five-layer cake: power, chips, data centres, models, apps. Google owns all five. OpenAI and Anthropic, who lead the race, own two each and rent the rest.",
+   "key": "Figures count the layers a player owns."
+  },
+  {
+   "id": "backers",
+   "tab": "Backers",
+   "q": "Who funds whom?",
+   "h": "Three players own part of both leaders. One of them deals the cards.",
+   "p": [
+    "Microsoft, Amazon and Nvidia each own part of OpenAI and part of Anthropic. Google owns part of Anthropic, a rival to its own models. All four also get paid by the labs, for computers or for chips.",
+    "Watch the dealer. Nvidia spent $58.1bn on shares in other companies in nine months. In the same months a year earlier it spent $5.0bn. Off the table, SoftBank owns about 13% of OpenAI, and 52 funds are named as backers of one lab or both."
+   ],
+   "src": [
+    [
+     "MSFT",
+     ""
+    ],
+    [
+     "AMZN",
+     "p.10"
+    ],
+    [
+     "ANT",
+     ""
+    ],
+    [
+     "ANT8K",
+     "Item 3.02"
+    ],
+    [
+     "OAI26",
+     "paragraph on investors"
+    ],
+    [
+     "NVDA",
+     "Cash flow statement, p.8"
+    ],
+    [
+     "SBG",
+     "first paragraph"
+    ]
+   ],
+   "to": [
+    [
+     "flows",
+     "Money in, money out"
+    ],
+    [
+     "story-both",
+     "Who backs both labs"
+    ]
+   ],
+   "post": "Nvidia sells the AI race its chips. It also spent $58.1bn on shares in other companies in nine months, up from $5.0bn a year earlier. It now owns part of both OpenAI and Anthropic.",
+   "key": "Gold lines are shares. Striped ones came with a cloud deal. Figures say how many of the two leaders a player part-owns. For the leaders, they count backers."
+  },
+  {
+   "id": "neoclouds",
+   "tab": "Neoclouds",
+   "q": "Where do the neoclouds fit?",
+   "h": "Neoclouds buy chips on credit. Nvidia has promised to rent up to $32bn back.",
+   "p": [
+    "A [[neocloud]] is a young company that rents out AI computers. It raises money, buys chips and signs up the big players. CoreWeave buys all its AI chips from Nvidia. In nine months it spent $23.6bn on building, brought in $5.6bn from its business and borrowed $27.0bn.",
+    "Nvidia helps them along. It has put money into four of the six here, or said it will. It has also agreed to rent back up to $32bn of the computers it sells them. That promise counts only once the neocloud has raised the money and the computers are running. Nvidia says most of it has not started."
+   ],
+   "src": [
+    [
+     "CRWV",
+     "Cash flow statement"
+    ],
+    [
+     "CRWV",
+     "Risk factors, suppliers"
+    ],
+    [
+     "NVDA",
+     "Note 10, Additional Commitments"
+    ],
+    [
+     "CRUF",
+     ""
+    ],
+    [
+     "NSCC",
+     ""
+    ],
+    [
+     "NEBN",
+     ""
+    ]
+   ],
+   "to": [
+    [
+     "group-neoclouds",
+     "Neoclouds on the money map"
+    ],
+    [
+     "news-nscale-pause",
+     "Nscale stops building"
+    ]
+   ],
+   "post": "How neoclouds work: borrow, buy Nvidia's chips, rent them to the labs. Nvidia has now promised to rent up to $32bn of them back, but only once the neocloud has found the money. It says most of that has not started.",
+   "key": "Blue lines are rent. Gold lines are Nvidia's money. Figures count the neoclouds a player is tied to."
+  },
+  {
+   "id": "default",
+   "tab": "Default risk",
+   "q": "Can they pay for it?",
+   "h": "Of six big builders, only Microsoft and Meta bring in enough to cover it.",
+   "p": [
+    "For each dollar it spent on building, Microsoft's business brought in $1.47 and Meta's $1.17. Google's brought in 96 cents, Amazon's 65, Oracle's 50 and SpaceX's 27. Loans and new shares fill the gap.",
+    "The two labs rent, so for them it is the bill that matters. Anthropic had $146.6bn to hand at the end of September and $70.7bn due within a year. OpenAI publishes no accounts."
+   ],
+   "src": [
+    [
+     "MSFT",
+     "Cash flow statement"
+    ],
+    [
+     "META",
+     "Cash flow statement"
+    ],
+    [
+     "GOOG",
+     "Cash flow statement"
+    ],
+    [
+     "AMZN",
+     "Cash flow statement"
+    ],
+    [
+     "ORCL",
+     "Cash flow statement"
+    ],
+    [
+     "SPCX",
+     "Cash flow statement"
+    ],
+    [
+     "ANT",
+     "p.143"
+    ]
+   ],
+   "to": [
+    [
+     "news-oracle-orders",
+     "Oracle has to build first"
+    ],
+    [
+     "news-nvidia-rating",
+     "Nvidia's credit slips"
+    ]
+   ],
+   "post": "Cash brought in for each $1 spent on building data centres:\n\nMicrosoft $1.47\nMeta $1.17\nGoogle 96c\nAmazon 65c\nOracle 50c\nSpaceX 27c\n\nLoans and new shares fill the gap.",
+   "key": "Figures are the cash brought in for each $1 spent on building. Red means less than $1."
+  },
+  {
+   "id": "contagion",
+   "tab": "Contagion",
+   "q": "If one folds, who feels it?",
+   "h": "Everyone but Meta has money riding on the two leaders.",
+   "p": [
+    "Tap a player to take it out of the game. Red lines run to whoever would feel it directly: a customer lost, a stake marked down, a supplier gone.",
+    "On our map Anthropic is tied to {hit:anthropic} other names and OpenAI to {hit:openai}. Anthropic's count is higher partly because its prospectus tells us more. S&P says guarantees and backstops spread the risk around, and that circular deals could make a downturn worse."
+   ],
+   "src": [
+    [
+     "SPOUT",
+     "What We Think And Why"
+    ],
+    [
+     "ANT",
+     ""
+    ],
+    [
+     "OAI26",
+     ""
+    ]
+   ],
+   "to": [
+    [
+     "money",
+     "Try it on the money map"
+    ],
+    [
+     "story-exit",
+     "Who can walk away"
+    ]
+   ],
+   "note": "This shows who is tied to whom. It is not a forecast about any company.",
+   "post": "If Anthropic failed, {hit:anthropic} names on our map would feel it directly. If OpenAI did, {hit:openai} would. At the top table only Meta has nothing riding on either. This is a map of ties, not a forecast.",
+   "key": "Figures count the names on our map that would feel it directly.",
+   "key2": "Red names would feel it directly: they lose a stake, sales, a host, chips or a guarantee. Dashed names would feel it at one remove."
+  }
+ ],
+ "next": [
+  {
+   "d": "2026-12-31",
+   "n": "openai",
+   "t": "Sam Altman's AGI date",
+   "x": "TIME reported that OpenAI would have a system inside the company by the end of the year that he would call AGI.",
+   "src": "TIME26",
+   "to": "news-altman-date"
+  },
+  {
+   "d": "2027-01-01",
+   "n": "nvidia",
+   "t": "Trump's deadline on the chip bill",
+   "x": "He says he will sign it. It would stop the most powerful US chips going to China.",
+   "src": "TNWCHIP",
+   "press": 1,
+   "to": "news-chip-bill"
+  },
+  {
+   "d": "2027-01-31",
+   "when": "January",
+   "t": "New York votes on its data centre freeze",
+   "x": "The pause would run through 2027, for sites of 36 megawatts or more.",
+   "src": "TNWNY",
+   "press": 1,
+   "to": "news-new-york-freeze"
+  },
+  {
+   "d": "2027-02-05",
+   "when": "Late January",
+   "n": "microsoft",
+   "t": "The big builders report",
+   "x": "New figures for what each one earned and spent. Meta reported on 28 January last time. This year's dates are not out yet.",
+   "src": "METAQ4",
+   "to": "table-default"
+  },
+  {
+   "d": "2027-03-31",
+   "when": "By 31 March",
+   "n": "anthropic",
+   "t": "Anthropic's own date, and Nscale's money",
+   "x": "Anthropic told the White House to expect powerful AI by early 2027. Nscale expects to have its funding in the same quarter.",
+   "src": "ANTOSTP",
+   "to": "goal"
+  }
+ ]
+}

@@ -26,38 +26,71 @@ const bestOf = id => DATA.boards[id].rows.slice().sort((a, b) => b.v - a.v)[0];
 function menuItems() {
   const p = bestOf("puzzles"), o = bestOf("overall"), t = bestOf("tasks"), v = bestOf("votes"), rest = newest.filter(n => n !== LEAD && !n.next).slice(0, 3);
   return [
-    ["home", "News", "What just happened, and why", LEAD.title, "news-" + LEAD.id, [...rest.map(n => ["news-" + n.id, n.title]), ["news", "All stories"]]],
+    ["home", "The table", "Who leads, and can they pay", viewH(viewBy[TB.front.view]), "home", TB.views.map(q => [q.id === TB.front.view ? "home" : "table-" + q.id, q.q])],
+    ["news", "News", "What just happened, and why", LEAD.title, "news-" + LEAD.id, [...rest.map(n => ["news-" + n.id, n.title]), ["news", "All stories"]]],
     ["frontier", "Models", "Who has the best AI today", `${DATA.labs[o.lab].name} leads the all-round test`, "frontier-overall", [["frontier", `Puzzle games: ${wScore(DATA.boards.puzzles, p.v)}`], ["frontier-overall", `All-round: ${wScore(DATA.boards.overall, o.v)}`], ["frontier-tasks", `Long tasks: ${wScore(DATA.boards.tasks, t.v)}`], ["frontier-votes", `People's votes: ${wScore(DATA.boards.votes, v.v)}`]]],
     ["money", "Money", "Who pays whom", "Money in, money out", "flows", [["money", "The full money map"], ["worth", "What each company is worth"], ["group-neoclouds", "Neoclouds, up close"], ["stories", "Fourteen stories in the money"]]],
     ["game", "The game", "Why nobody slows down first", "Race or slow", "game", [["game", "Play it yourself"], ["story-exit", "Who can walk away"], ["story-both", "Who backs both labs"], ["story-china", "China runs its own track"]]],
     ["goal", "The goal", "When AGI is meant to arrive", "Ten dates, one line", "goal", [["goal", "Every date given"], ["story-contract", "When AGI left the contract"], ["words", "Every term, in plain words"]]],
   ];
 }
-const PV = { home: "lead", frontier: "stand", money: "flow", game: "board", goal: "dates" };
+const PV = { home: "table", news: "lead", frontier: "stand", money: "flow", game: "board", goal: "dates" };
 function menuHtml(part) {
   return `<ul>${menuItems().map(([a, n, d, pt, pto, subs]) => `<li data-menu="${a}"><a class="ml" href="${esc(HREF(a))}" data-go="${a}"${part === a ? ' aria-current="page"' : ""}><span>${n}</span><small>${d}</small></a><button class="dd" type="button" aria-expanded="false" aria-controls="m-${a}" aria-label="${n}: show what is inside"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><div class="drop" id="m-${a}"><a class="pv" href="${esc(HREF(pto))}" data-go="${pto}" tabindex="-1"><i class="pvf" data-pv="${PV[a]}"></i><b>${nb(pt)}</b><span>${d}</span></a><div class="dl">${subs.map(([to, t]) => arw(to, t)).join("")}</div></div></li>`).join("")}</ul>`;
 }
 
 /* ---------- pieces ---------- */
-const cardHtml = n => `<article class="card"><a href="${esc(HREF("news-" + n.id))}" data-go="news-${n.id}">${fig(n.fig, n.id, "mini")}<p class="when">${whenOf(n)}</p><h3>${nb(n.title)}</h3><p>${esc(n.sum)}</p></a></article>`;
-const item = n => `<article class="item"><a href="${esc(HREF("news-" + n.id))}" data-go="news-${n.id}"><p class="when">${whenOf(n)}</p><h3>${nb(n.title)}</h3><p>${esc(n.sum)}</p></a></article>`;
+/* the day, the question it moved, and the figure that changed */
+const dateRow = n => `<p class="when">${n.view ? `<b>${viewBy[n.view].tab}</b>` : ""}${whenOf(n)}${n.now ? `<em>${n.was ? `<s>${esc(n.was)}</s> ` : ""}${esc(n.now)}</em>` : ""}</p>`;
+const cardHtml = n => `<article class="card"><a href="${esc(HREF("news-" + n.id))}" data-go="news-${n.id}">${fig(n.fig || "table", n.id, "mini")}${dateRow(n)}<h3>${nb(n.title)}</h3><p>${esc(n.sum)}</p></a></article>`;
+const item = n => `<article class="item"><a href="${esc(HREF("news-" + n.id))}" data-go="news-${n.id}">${dateRow(n)}<h3>${nb(n.title)}</h3><p>${esc(n.sum)}</p></a></article>`;
 /* space for an advert. Nothing is drawn, and no space is taken, until meta.ads is switched on */
 const slot = k => DATA.meta.ads ? `<aside class="slot slot-${k}" aria-label="Advertisement"><span>Advertisement</span></aside>` : "";
 /* a headline: each sentence on its own line, each word ready to rise */
 const words1 = t => { let i = 0; return t.split(/(?<=[.?!]) /).map(s => `<span class="sn">${s.split(" ").map(w => `<span class="w" style="--i:${i++}"><span>${esc(w)}</span></span>`).join(" ")}</span>`).join(" "); };
-const footHtml = () => `<footer class="sf"><div><b>Metriqs</b><p>News and analysis on the race to AGI: what happened, how it fits, and the game behind it. Free to read. This is not investment advice, and it does not predict that any company will fail.</p><p>Built with Claude, which is made by Anthropic, one of the companies we cover.</p></div><nav aria-label="More">${[["news", "All stories"], ["words", "Every term, explained"], ["sources", "Sources and updates"], ["reading", "How to read the map"], ["worth", "Company values"]].map(([a, t]) => lk(a, t)).join("")}<a href="https://x.com/t_p_cameron" rel="me noopener" target="_blank">Follow on X</a></nav></footer>`;
+const footHtml = () => `<footer class="sf"><div><b>Metriqs</b><p>Who is winning the race to AGI, and can they pay for it? The players, the money and the risk, each figure traced to its source. Free to read. This is not investment advice, and it does not predict that any company will fail.</p><p>Built with Claude, which is made by Anthropic, one of the companies we cover.</p></div><nav aria-label="More">${[["news", "All stories"], ["words", "Every term, explained"], ["sources", "Sources and updates"], ["reading", "How to read the map"], ["worth", "Company values"]].map(([a, t]) => lk(a, t)).join("")}<a href="https://x.com/t_p_cameron" rel="me noopener" target="_blank">Follow on X</a></nav></footer>`;
 
+/* ---------- the table: six questions, nine chairs ---------- */
+const tableTo = v => v === TB.front.view ? "home" : "table-" + v;
+const tabsHtml = v => `<nav class="tabs" aria-label="Questions about the table"><ul>${TB.views.map(q => `<li><a href="${esc(HREF(tableTo(q.id)))}" data-go="${tableTo(q.id)}" data-view="${q.id}"${q.id === v ? ' aria-current="true"' : ""}>${q.tab}</a></li>`).join("")}</ul></nav>`;
+const srcLine = a => a.map(([k, l]) => cite(k, l)).join("; ");
+/* what goes on X: the words, and the address that carries the picture */
+const xText = (x, v) => { const s = parse(x), n = s.mode === "news" && s.id && newsBy[s.id]; return n ? n.post || n.title : s.seat ? seatPost(seatBy[s.seat], v || s.view || TB.front.view) : live1(viewBy[s.view || TB.front.view].post); };
+const xLink = (x, v) => `https://x.com/intent/post?text=${encodeURIComponent(xText(x, v) + "\n\n")}&url=${encodeURIComponent("https://metriqs.io" + pathOf(x))}`;
+const shareHtml = (x, v) => `<div class="shr"><a class="x" href="${esc(xLink(x, v))}" target="_blank" rel="noopener">Post on X</a><button class="x" type="button" data-pic="${x}"${v ? ` data-v="${v}"` : ""}>Share the picture</button></div>`;
+const rowHtml = r => `<li${r.kind ? ` class="k-${r.kind}"` : ""}><div class="ra"><span>${esc(r.a)}</span>${r.tag ? `<strong class="tg t-${r.tag}">${esc(r.v)}</strong>` : r.v ? `<strong>${esc(r.v)}</strong>` : ""}</div><p>${esc(r.t)}${r.s ? ` <a class="sr" href="${esc(DATA.sources[r.s.k].url)}" target="_blank" rel="noopener" title="${esc(DATA.sources[r.s.k].name + ", " + DATA.sources[r.s.k].date + (r.s.loc ? ". " + r.s.loc : ""))}">${esc(DATA.sources[r.s.k].name.replace(/, quarter to .*$/, "").replace(/^S&P Global Ratings, .*$/, "S&P").replace(/ final prospectus \(424B4\)/, " prospectus").replace(/, press report/, " (press)"))}</a>` : ""}</p></li>`;
+const ladderHtml = () => { const on = g => [...SEATS.filter(s => s.rating && gradeRow(s.rating.g)[0] === g).map(s => coName(s.id)), ...TB.desk.filter(i => TB.neo[i].rating && gradeRow(TB.neo[i].rating.g)[0] === g).map(coName)]; return `<div class="lad"><h3>What a grade has meant</h3><p>Of every 100 companies with each S&amp;P grade, how many defaulted within ten years. This is history from 1981 to 2024, not a forecast.</p><ol>${TB.ladder.rows.map(([g, v]) => `<li><b>${g}</b><i><u style="width:${Math.max(1, v / 50.43 * 100).toFixed(1)}%"></u></i><span>${v < 1 ? "under 1" : Math.round(v)}</span><small>${esc(on(g).join(", "))}</small></li>`).join("")}</ol><p class="note">${cite(TB.ladder.src, TB.ladder.loc)}.</p></div>`; };
+const deskHtml = () => `<div class="desk"><h3>The six on our map</h3><ul>${TB.desk.map(i => { const q = TB.neo[i], n = byId[i]; return `<li><div class="ra"><span>${lk("company-" + i, esc(n.name))}</span><strong>${n.v ? money(n.v) : ""}</strong></div><p>${esc(q.t)}${q.rating ? ` S&amp;P grades it ${esc(q.rating.g)}.` : ""} <a class="sr" href="${esc(DATA.sources[q.src].url)}" target="_blank" rel="noopener">${esc(DATA.sources[q.src].name.replace(/, quarter to .*$/, "").replace(/ final prospectus \(424B4\)/, " prospectus").replace(/, press report/, " (press)"))}</a></p></li>`; }).join("")}</ul></div>`;
+const lastFor = v => { const n = newest.find(n => !n.next && n.view === v.id); return n ? `<a class="lm" href="${esc(HREF("news-" + n.id))}" data-go="news-${n.id}"><small>Last move, ${dNews(n.d)}</small><b>${esc(n.title)}</b></a>` : ""; };
+function tableAnswer(v) {
+  return `${v.p.map(p => `<p>${rich(live1(p))}</p>`).join("")}${lastFor(v)}${v.id === "default" ? ladderHtml() : v.id === "neoclouds" ? deskHtml() : ""}${v.note ? `<p class="note">${esc(v.note)}</p>` : ""}<p class="note">Sources: ${srcLine(v.src)}.</p><div class="pl1">${v.to.map(([a, t]) => arw(a, t)).join("")}</div>`;
+}
+const lastMove = i => { const n = newest.find(n => !n.next && (n.seat === i || n.nodes[0] === i)); return n ? `<a class="lm" href="${esc(HREF("news-" + n.id))}" data-go="news-${n.id}"><small>Latest news, ${dNews(n.d)}</small><b>${esc(n.title)}</b></a>` : ""; };
+const seatAnswer = (s, v) => { const a = askOf(s, v.id); return `<ul class="rows">${a.rows.map(rowHtml).join("")}</ul>${a.more ? `<p>${esc(a.more)}</p>` : ""}${a.note ? `<p class="note">${esc(a.note)}</p>` : ""}`; };
+/* the words beside the table. A built page for one chair holds all six answers, so it reads without scripts */
+function panelHtml(s, all) {
+  const v = viewBy[s.view || TB.front.view], c = s.seat && seatBy[s.seat]; if (!c) return tableAnswer(v);
+  const body = all ? TB.views.map(q => `<h3>${esc(q.q)}</h3><p><b>${esc(askOf(c, q.id).h)}</b></p>${seatAnswer(c, q)}`).join("") : seatAnswer(c, v);
+  return `<div class="ch"><h2>${esc(chairT(c))}</h2><a class="bk1" href="${esc(HREF(tableTo(v.id)))}" data-go="${tableTo(v.id)}" data-view="${v.id}">Whole table</a></div>${body}${lastMove(c.id)}<div class="pl1">${arw("company-" + c.id, `${coName(c.id)} on the money map`)}${c.lab ? arw("lab-" + c.lab, `All of ${DATA.labs[c.lab].name}'s models`) : ""}</div>`;
+}
+const keyHtml = (v, seat) => `Tap a player to take their chair. ${esc(seat && v.key2 || v.key)} <span class="nb"><i class="k1"></i>a layer it owns</span> <span class="nb"><i class="k2"></i>$${TB.chip}bn of cash</span>`;
+const shareNowHtml = s => { const v = s.view || TB.front.view; return shareHtml(s.seat ? addrOf({ mode: "home", view: v, seat: s.seat }) : tableTo(v), v); };
+const topQ = s => s.seat ? `${esc(viewBy[s.view || TB.front.view].q)} <b>${esc(seatBy[s.seat].boss)}, ${esc(coName(s.seat))}</b>` : esc(viewBy[s.view || TB.front.view].q), topH = s => s.seat ? askOf(seatBy[s.seat], s.view || TB.front.view).h : viewH(viewBy[s.view || TB.front.view]);
+function tableHtml(s, all) {
+  return `<section class="tbl" id="tbl">${tabsHtml(s.view || TB.front.view)}<div class="tgr wrap"><div class="tside"><header class="tq" aria-live="polite"><p class="q" id="tq">${topQ(s)}</p><h1 class="hero" id="th">${words1(topH(s))}</h1></header><div class="felt" id="felt"></div><p class="tk" id="tk">${keyHtml(viewBy[s.view || TB.front.view], s.seat)}</p><div id="tshr">${shareNowHtml(s)}</div></div><div class="panel" id="panel">${panelHtml(s, all)}</div></div></section>`;
+}
 /* ---------- front page ---------- */
-function homeHtml() {
-  const L = LEAD, rest = newest.filter(n => n !== L), next = rest.filter(n => !n.next), first = next.slice(0, 3), more = [...next.slice(3, coming ? 5 : 6), ...(coming ? [coming] : [])];
-  const T = DATA.stories, pick = ["circle", "guarantors", "exit"].map(i => T.find(s => s.id === i)).filter(Boolean);
-  return `<div class="home"><section class="lead"><div class="wrap lt"><p class="when">${esc(L.when)}</p><h1 class="hero">${words1(L.title)}</h1><div class="ls"><p class="stand">${esc(L.sum)}</p>${arw("news-" + L.id, "Read the full story", "btn")}</div></div>
-<div class="band"><div class="wrap">${fig(L.fig, L.id, "live")}</div></div>
-<div class="wrap three"><section><h2>What happened</h2><p>${rich(L.lead.what)}</p></section><section><h2>The big picture</h2><p>${rich(L.lead.big)}</p></section><section><h2>The game</h2><p>${rich(L.lead.game)}</p></section></div></section>
-${slot("a")}<section class="wrap sec"><div class="sh"><h2>Latest</h2>${arw("news", "All stories")}</div><div class="cards">${first.map(cardHtml).join("")}</div><div class="items">${more.map(item).join("")}</div></section>
-<section class="sec deep"><div class="wrap"><div class="sh"><h2>Money in, money out</h2>${arw("flows", "How it works")}</div><p class="intro">Investors buy a share of the two big labs. The labs then promise far larger sums for computing, often to the same companies.</p>${fig("flow", "", "live")}</div></section>
-${slot("b")}<section class="wrap sec duo"><div><div class="sh"><h2>Who is ahead</h2>${arw("frontier-overall", "All models")}</div><p class="intro">${rich(standSay())}</p>${fig("stand")}</div><div><div class="sh"><h2>When AGI is due</h2>${arw("goal", "Every date")}</div><p class="intro">The dates people have given, each on their own meaning of the word. We make no forecast.</p>${fig("dates")}</div></section>
-<section class="wrap sec"><div class="sh"><h2>The story so far</h2>${arw("stories", "All fourteen")}</div><p class="intro">How the race is paid for, in short pieces that light up the map.</p><div class="items">${pick.map(s => `<article class="item"><a href="${esc(HREF("story-" + s.id))}" data-go="story-${s.id}"><h3>${esc(s.title)}</h3><p>${esc(s.read.match(/^[^.]+\.(?: [^.]+\.)?/)[0])}</p></a></article>`).join("")}</div></section>
+const nextWhen = n => n.when || dNews(n.d);
+const nextHtml = () => `<section class="wrap sec nx"><div class="sh"><h2>Next cards</h2></div><p class="intro">Dates already in the calendar. Each one can move the table.</p><ol>${TB.next.filter(n => n.d >= DATA.meta.asOf).map(n => { const w = n.when ? [n.when.split(" ").pop().slice(0, 3), n.when.replace(/ ?\w+$/, "")] : [MONTH[+n.d.slice(5, 7) - 1].slice(0, 3), String(+n.d.slice(8))]; return `<li data-due="${n.d}"><a href="${esc(HREF(n.to))}" data-go="${n.to}"><i class="dcd" aria-hidden="true">${w[1] && /^\d/.test(w[1]) ? `<b>${w[1]}</b><span>${w[0]}</span>` : `<b class="sm">${w[0]}</b>`}</i><div><p class="when">${esc(nextWhen(n))}</p><h3>${esc(n.t)}</h3><p>${esc(n.x)}</p></div></a></li>`; }).join("")}</ol></section>`;
+const sixHtml = () => `<section class="wrap sec six"><div class="sh"><h2>The table in six lines</h2></div><ol>${TB.views.map(v => `<li><a href="${esc(HREF(tableTo(v.id)))}" data-go="${tableTo(v.id)}" data-view="${v.id}"><small>${esc(v.q)}</small><b>${esc(viewH(v))}</b></a></li>`).join("")}</ol></section>`;
+const deepTile = (to, f, t, x) => `<article class="card"><a href="${esc(HREF(to))}" data-go="${to}">${fig(f, "", "mini")}<h3>${t}</h3><p>${x}</p></a></article>`;
+function homeHtml(s, all) {
+  s = s || {}; const rest = newest.filter(n => !n.next);
+  return `<div class="home">${tableHtml(s, all)}
+${sixHtml()}
+${slot("a")}<section class="wrap sec" id="moves"><div class="sh"><h2 id="mvh">Latest moves</h2>${arw("news", "All stories")}</div><div class="cards">${rest.slice(0, 3).map(cardHtml).join("")}</div><div class="items">${rest.slice(3, 6).map(item).join("")}</div></section>
+${nextHtml()}
+${slot("b")}<section class="wrap sec"><div class="sh"><h2>Go deeper</h2></div><div class="cards four">${deepTile("flows", "flow", "Money in, money out", "Who bought a share of the two leaders, and who the leaders have promised to pay.")}${deepTile("frontier", "stand", "Every model, ranked", "Four tests, and how the record has moved on each.")}${deepTile("game", "board", "Race or slow", "Why nobody slows down first. Change the rules and see.")}${deepTile("goal", "dates", "When AGI is due", "Ten dates, each on the speaker's own meaning of the word.")}</div></section>
 <div class="wrap">${footHtml()}</div></div>`;
 }
 /* the two leading labs, in a sentence */
@@ -68,9 +101,9 @@ function standSay() { const [a, b] = ranks(), n = r => DATA.labs[r.lab].name, ti
 function storyHtml(n) {
   const i = newest.indexOf(n), others = newest.filter(m => m !== n), nx = [...others.slice(Math.max(0, i), i + 3), ...others].slice(0, 3), G = DATA.glossary[n.key], co = n.nodes.map(k => byId[k]).filter(Boolean);
   return `<article class="story"><header class="wrap"><p class="when">${esc(n.when)}</p><h1>${nb(n.title)}</h1><p class="stand">${esc(n.sum)}</p></header>
-<div class="band"><div class="wrap">${fig(n.fig, n.id, "live")}</div></div>
-<div class="wrap cols"><div class="text"><section><h2>What happened</h2>${paras(n.what)}</section><section><h2>The big picture</h2>${paras(n.big)}</section>${slot("c")}<section class="ga1"><h2>The game</h2><p class="note">Our own reading, not a sourced fact.</p>${paras(n.game)}</section></div>
-<aside><h2>In this story</h2><ul class="who">${co.map(c => `<li>${lk("company-" + c.id, `<b>${esc(c.name)}</b><span>${c.v ? money(c.v) : ""}</span>`)}</li>`).join("")}</ul><h2>Sources</h2><ul class="srcs">${n.src.map(([k, l]) => `<li>${cite(k, l)}</li>`).join("")}</ul>${n.press ? "<p class=\"note\">Some of this comes from press reports, and we say so where it does. The money map only changes when a company or a regulator puts the figure in writing.</p>" : ""}${n.nodes.includes("anthropic") ? "<p class=\"note\">Metriqs is built with Claude, which Anthropic makes.</p>" : ""}<button class="x" type="button" data-share>Share this story</button></aside></div>
+<div class="band"><div class="wrap">${fig(n.fig || "table", n.id, "live")}</div></div>
+<div class="wrap cols"><div class="text"><section><h2>What happened</h2>${paras(n.what)}</section>${n.big ? `<section><h2>The big picture</h2>${paras(n.big)}</section>` : ""}${n.view ? `<section class="qv"><h2>What it moves</h2><p>${arw(tableTo(n.view), viewBy[n.view].q)}</p></section>` : ""}${slot("c")}${n.game ? `<section class="ga1"><h2>The game</h2><p class="note">Our own reading, not a sourced fact.</p>${paras(n.game)}</section>` : ""}</div>
+<aside><h2>In this story</h2><ul class="who">${co.map(c => `<li>${lk("company-" + c.id, `<b>${esc(c.name)}</b><span>${c.v ? money(c.v) : ""}</span>`)}</li>`).join("")}</ul><h2>Sources</h2><ul class="srcs">${n.src.map(([k, l]) => `<li>${cite(k, l)}</li>`).join("")}</ul>${n.press ? "<p class=\"note\">Some of this comes from press reports, and we say so where it does. The money map only changes when a company or a regulator puts the figure in writing.</p>" : ""}${n.nodes.includes("anthropic") ? "<p class=\"note\">Metriqs is built with Claude, which Anthropic makes.</p>" : ""}${shareHtml("news-" + n.id)}</aside></div>
 <section class="wrap sec"><div class="sh"><h2>More stories</h2>${arw("news", "All stories")}</div><div class="cards">${nx.map(cardHtml).join("")}</div></section><div class="wrap">${footHtml()}</div></article>`;
 }
 /* ---------- every story ---------- */
