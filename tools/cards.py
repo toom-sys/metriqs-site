@@ -31,5 +31,5 @@ async def main():
         await asyncio.gather(*[lane(l) for l in lanes]); await b.close()
     if not want:
         keep = {t[0] + ".png" for t in todo}; [os.remove(os.path.join(ROOT, "cards", f)) for f in os.listdir(os.path.join(ROOT, "cards")) if f not in keep]
-    print(f"{len(todo)} cards, {size / 1024:.0f}KB, {len(bad)} with errors", bad[:5])
-asyncio.run(main())
+    print(f"{len(todo)} cards, {size / 1024:.0f}KB, {len(bad)} with errors", bad[:5]); return 1 if bad else 0
+sys.exit(asyncio.run(main()))

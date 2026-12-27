@@ -1609,7 +1609,7 @@ function cardView(x) {
   if (s.mode === "frontier") { const p = h("div", { cls: "plot" }); art.append(p); if (s.lab) { cardOpen = s.lab; draw1(p, labBoard(s.lab), false); } else draw1(p, P, false); return; }
   if (s.mode === "words") { art.classList.add("tiles4"); art.innerHTML = ["level", "loop", "board", "guarantee"].map(termPic).join(""); return; }
   if (s.mode === "sources") { smallMap(art, null, false); return; }
-  const f = h("div", { cls: "fig mini", "data-fig": q0 ? q0.fig : { news: "lead", flows: "flow", game: "board", goal: "dates" }[s.mode], "data-id": q0 ? q0.id : "" }); if (s.mode === "flows") art.classList.add("dk", "deep"); art.append(f); drawFig(f, true);
+  const f = h("div", { cls: "fig mini", "data-fig": q0 ? q0.fig || "table" : { news: "lead", flows: "flow", game: "board", goal: "dates" }[s.mode], "data-id": q0 ? q0.id : "" }); if (s.mode === "flows") art.classList.add("dk", "deep"); art.append(f); drawFig(f, true);
 }
 
 /* ---------- start ---------- */
