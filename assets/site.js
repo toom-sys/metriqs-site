@@ -1201,11 +1201,15 @@ function handT(deal) {
 function placeT() {
   const G = GT, P = {}; SEATS.forEach((s, i) => { const p = ringAt(G, mod9(i - TS.rot)); p[0] = Math.max(G.pw / 2 + 4, Math.min(G.w - G.pw / 2 - 4, p[0])); P[s.id] = p; seatE[s.id].style.transform = `translate(${f1(p[0] - G.pw / 2)}px,${f1(p[1] - G.ph / 2 - G.mc)}px)`; }); fov.replaceChildren(); if (!G.card) OVER[TS.view](fov, P, G);
 }
+/* what each name plate says */
+function marksT() {
+  SEATS.forEach(s => { const b = seatE[s.id], m = markOf(s), e = b.querySelector("em"), on = TS.seat === s.id; e.textContent = GT.w < 372 ? m[0].replace(" of ", "/") : m[0]; e.className = m[2] ? "lo" : ""; b.className = "st" + (footSeat() === s ? " foot" : "") + (on ? " on" : "") + (m[3] ? " " + m[3] : "") + (on && TS.view === "contagion" ? " fold" : "") + (b._new ? " new" : ""); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", `${s.boss}, ${coName(s.id)}: ${m[1]}${b._new ? ". New since your last visit" : ""}`); });
+}
 function paintT(deal) {
   const w = Math.floor(feltE.clientWidth); if (w < 280) return; const G = GT = geomT(w, CARD); feltE.style.height = f1(G.h) + "px"; feltE.style.setProperty("--pw", G.pw + "px"); feltE.classList.toggle("port", G.port); feltE.classList.toggle("slim", w < 372); feltE.dataset.view = TS.view; fsv.setAttribute("width", w); fsv.setAttribute("height", f1(G.h)); fsv.setAttribute("viewBox", `0 0 ${w} ${f1(G.h)}`);
   fbase.replaceChildren(); feltOn(fbase, G);
   handE.style.cssText = `top:${f1(G.handY)}px;--hw:${f1(G.hw)}px;--hh:${G.hh}px`;
-  SEATS.forEach(s => { const b = seatE[s.id], m = markOf(s), e = b.querySelector("em"), on = TS.seat === s.id; e.textContent = w < 372 ? m[0].replace(" of ", "/") : m[0]; e.className = m[2] ? "lo" : ""; b.className = "st" + (footSeat() === s ? " foot" : "") + (on ? " on" : "") + (m[3] ? " " + m[3] : "") + (on && TS.view === "contagion" ? " fold" : "") + (b._new ? " new" : ""); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", `${s.boss}, ${coName(s.id)}: ${m[1]}${b._new ? ". New since your last visit" : ""}`); });
+  marksT();
   handT(deal); placeT();
 }
 /* turn the table so that a chair comes to the foot, the short way round */
@@ -1218,7 +1222,7 @@ function tableShow(s) {
   document.querySelectorAll("#tbl .tabs a").forEach(a => { const on = a.dataset.view === TS.view; on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); if (on) { const n = a.closest("nav"), L = a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; if (first || reduce) n.scrollLeft = L; else n.scrollTo({ left: L, behavior: "smooth" }); } });
   const told = first && TS.view === (parse(addrOf(q)).view || TB.front.view); /* the built page already says this */
   if (!told || TS.seat) { if (!told) { $("#tq").innerHTML = topQ(q); $("#tk").innerHTML = keyHtml(viewBy[TS.view], TS.seat); $("#tshr").innerHTML = shareNowHtml(q); th.innerHTML = words1(topH(q)); th.classList.remove("sw1"); void th.offsetWidth; th.classList.add("sw1"); } const p = $("#panel"); p.innerHTML = panelHtml(q); addTerms(p); }
-  const foot = TS.seat || (first ? TB.front.seat || SEATS[0].id : footSeat().id); if (first) { TS.rot = seatIx(foot); paintT(true); } else if (seatIx(foot) !== Math.round(TS.rot)) { SEATS.forEach(q => seatE[q.id].classList.toggle("on", q.id === TS.seat)); turnTo(foot); } else paintT(was[1] !== TS.seat && !!TS.seat);
+  const foot = TS.seat || (first ? TB.front.seat || SEATS[0].id : footSeat().id); if (first) { TS.rot = seatIx(foot); paintT(true); } else if (seatIx(foot) !== Math.round(TS.rot)) { marksT(); turnTo(foot); } else paintT(was[1] !== TS.seat && !!TS.seat);
 }
 const feltWatch = new ResizeObserver(() => { if (feltE && feltE.isConnected && GT && Math.floor(feltE.clientWidth) !== GT.w) paintT(); });
 document.addEventListener("click", e => {
