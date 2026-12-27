@@ -1,7 +1,9 @@
 {
-"title": "Metriqs: the race to AGI, measured",
-"asOf": "2026-12-25",
+"title": "Metriqs: news and analysis on the race to AGI",
+"asOf": "2026-12-27",
 "values": "2026-12-24",
 "open": "puzzles",
-"boards": ["puzzles","overall","tasks","votes"]
+"boards": ["puzzles","overall","tasks","votes"],
+"lead": "paused-saturday",
+"ads": false
 }

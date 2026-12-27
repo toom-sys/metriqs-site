@@ -7,7 +7,7 @@
 "asOf": "2026-12-24",
 "from": "2017-07-01",
 "to": "2027-03-31",
-"say": "of a person's work: the longest task the best AI on METR's list gets right half the time. In {y0} it was {v0}.",
+"say": "of a person's work: the longest task the best AI on [[metr|METR's]] list gets right half the time. In {y0} it was {v0}.",
 "notes": ["The range for the leader runs from {lo} to {hi}. METR leaves readings above 16 hours out of its trend line.","METR now also uses newer, harder tasks. On those it put public models at up to about 27 hours in November 2026. That is a different test, so it is shown as a separate diamond and not joined to the line."],
 "apart": {"d":"2026-11-20","v":1620,"t":"About 27 hours, newer test","src":"METRQ4"},
 "rows": [

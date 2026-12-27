@@ -8,8 +8,8 @@
 "from": "2026-06-01",
 "to": "2026-12-31",
 "human": 100,
-"say": "is the best AI score on ARC‑AGI‑3, a set of puzzle games. People score 100%. Of the models out by {d0}, the best scored {v0}.",
-"notes": ["These are standard scores: the model keeps only its own notes between moves. The ring on the leaderboard is the score with its maker's own memory tools. On that version {own100}.","A contest entry that was not a lab model is left out."],
+"say": "is the best AI score on [[arc|ARC-AGI-3]], a set of puzzle games. People score 100%. Of the models out by {d0}, the best scored {v0}.",
+"notes": ["These are standard scores: the model keeps only its own notes between moves. The ring in the ranking is the score with its maker's own memory tools. On that version {own100}.","A contest entry that was not a lab model is left out."],
 "rows": [
 {"m":"Claude Opus 5.6","lab":"anthropic","d":"2026-12-21","v":86.6,"own":100},
 {"m":"GPT-6.3 Astra","lab":"openai","d":"2026-12-11","v":83,"own":100},

@@ -7,14 +7,17 @@ const byId = {}; DATA.nodes.forEach(n => byId[n.id] = n);
 const money = v => v >= 1000 ? "$" + (v / 1000).toFixed(1) + "tn" : v >= 100 ? "$" + Math.round(v) + "bn" : v >= 1 ? "$" + v.toFixed(1) + "bn" : "$" + Math.round(v * 1000) + "m";
 const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], longDate = d => { const q = new Date(d + "T00:00:00Z"); return `${q.getUTCDate()} ${MONTH[q.getUTCMonth()]} ${q.getUTCFullYear()}`; };
 /* everything that follows from the market values is worked out here, never typed in */
+/* how far behind the best US model the best Chinese one is, in months, on Epoch's index */
+const cnGap = (() => { const R = DATA.boards.overall.rows, cn = r => !!DATA.labs[r.lab].cn, c = R.filter(cn).sort((a, b) => b.v - a.v)[0], f = R.filter(r => !cn(r) && r.v >= c.v).sort((a, b) => a.d < b.d ? -1 : 1)[0]; return { c, f, mo: Math.round((Date.parse(c.d) - Date.parse(f.d)) / 2.6298e9) }; })();
 const VDATE = longDate(DATA.meta.values); DATA.steps = [...DATA.steps.slice(0, 4), VDATE];
 DATA.totals = [0, 1, 2, 3, 4].map(i => Math.round(DATA.group18.reduce((a, k) => a + (byId[k].worth.w[i] || 0), 0) * 10) / 10);
 DATA.links.forEach(l => { const s = l.stake; if (s && s.of) { s.v = Math.round(s.v * byId[s.of].worth.w[4] / s.ref / 10) * 10; s.t = `Worth about ${money(s.v)} at ${byId[s.of].name}'s price on ${VDATE}, worked out for this map.`; } });
 DATA.nodes.forEach(n => { const s = n.worth && n.worth.kind === "market" && n.worth.steps && n.worth.steps[n.worth.steps.length - 1]; if (s && s[2] === "Market value") { s[0] = VDATE.replace(/^(\d+ \w{3})\w*/, "$1"); s[1] = n.worth.w[4]; } });
 for (const k in DATA.sources) if (/^W_/.test(k)) DATA.sources[k].date = "market value at close, " + VDATE.replace(/^(\d+ \w{3})\w*/, "$1");
 {
-  const at = (k, i) => k.split("+").reduce((a, q) => a + (byId[q].worth.w[i] || 0), 0), live = t => t.replace(/\{(added|date|tot:\d|w:[\w]+(?::\d)?|chg:[\w+]+:\d)\}/g, (_, q) => { const [a, k, i] = q.split(":"); return a === "date" ? VDATE : a === "added" ? "$" + Math.round((DATA.totals[4] - DATA.totals[0]) / 1000) + "tn" : a === "tot" ? money(DATA.totals[+k]) : a === "w" ? money(at(k, i == null ? 4 : +i)) : (d => (d < 0 ? "fallen by " : "risen by ") + money(Math.abs(d)))(at(k, 4) - at(k, +i)); });
-  const walk = o => { for (const k in o) if (typeof o[k] === "string") o[k] = live(o[k]); else if (o[k] && typeof o[k] === "object") walk(o[k]); }; [DATA.stories, DATA.nodes, DATA.links, DATA.game].forEach(walk);
+  const ov = m => String(Math.round(DATA.boards.overall.rows.find(r => r.m === m).v));
+  const at = (k, i) => k.split("+").reduce((a, q) => a + (byId[q].worth.w[i] || 0), 0), live = t => t.replace(/\{(added|date|tot:\d|w:[\w]+(?::\d)?|chg:[\w+]+:\d|ov:[^}]+|cn:\w+)\}/g, (_, q) => { const [a, k, i] = q.split(":"); return a === "ov" ? ov(k) : a === "cn" ? (k === "m" ? cnGap.c.m : k === "v" ? String(Math.round(cnGap.c.v)) : String(cnGap.mo)) : a === "date" ? VDATE : a === "added" ? "$" + Math.round((DATA.totals[4] - DATA.totals[0]) / 1000) + "tn" : a === "tot" ? money(DATA.totals[+k]) : a === "w" ? money(at(k, i == null ? 4 : +i)) : (d => (d < 0 ? "fallen by " : "risen by ") + money(Math.abs(d)))(at(k, 4) - at(k, +i)); });
+  const walk = o => { for (const k in o) if (typeof o[k] === "string") o[k] = live(o[k]); else if (o[k] && typeof o[k] === "object") walk(o[k]); }; [DATA.stories, DATA.nodes, DATA.links, DATA.game, DATA.news].forEach(walk);
 }
 const byN = {}; DATA.links.forEach(l => byN[l.n] = l);
 const pairKey = l => [l.from, l.to].sort().join("|");
@@ -57,6 +60,9 @@ function cascade(x) {
   Object.keys(direct).forEach(k => Object.keys(hitsOf(k)).forEach(j => { if (j !== x && !direct[j]) (next[j] = next[j] || new Set()).add(k); }));
   Object.keys(next).forEach(j => next[j] = [...next[j]]); return { direct, next };
 }
+/* what each line is. Colour and style follow this, everywhere on the site */
+const KIND = { equity: { t: "Equity", c: "#B87400", s: "a share of the company" }, credits: { t: "Cloud credits", c: "#B87400", s: "investment, much of which had to be spent on the investor's own cloud" }, compute: { t: "Compute", c: "#1C6DB5", s: "computers, rented or bought" }, backing: { t: "Loans and guarantees", c: "#12324A", s: "lending, or a promise to cover someone's bill" }, chips: { t: "Chips", c: "#5C7F9A", s: "who makes the chips, no figures published" }, power: { t: "Power", c: "#5C7F9A", s: "electricity and turbines" }, cover: { t: "Insurance", c: "#5C7F9A", s: "named in a public document" }, rest: { t: "Other", c: "#5C7F9A", s: "chips, power and insurance" } };
+const kindOf = l => l.cloud ? "credits" : l.what;
 const LW = .034; /* map units of line width for each $1bn */
 const f1 = v => Math.round(v * 10) / 10;
 const VERB = { pays: "pays", owns: "owns part of", guarantees: "guarantees", funds: "funds" };

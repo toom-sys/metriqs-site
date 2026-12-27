@@ -6,7 +6,7 @@ import asyncio, functools, http.server, io, os, re, sys, threading
 from PIL import Image
 from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-KEEP = ["#D9432D", "#A82C19", "#EC9F93", "#F4C9C2", "#173F5C", "#12324A", "#7DADCD", "#B4D1E5", "#E4F0F8", "#EEF6FB", "#FFFFFF", "#456279", "#D3E5F1"]
+KEEP = ["#12324A", "#456279", "#7DADCD", "#B4D1E5", "#C5DAE8", "#D9E8F3", "#E9F3FA", "#EEF6FB", "#FFFFFF", "#1C6DB5", "#B87400", "#A80F3C", "#6FB7EA", "#F2B33D", "#F2557F"]
 def small(im):
     """few colours for a small file, with the site's own colours always kept as they are"""
     own = [int(c[i:i + 2], 16) for c in KEEP for i in (1, 3, 5)]; rest = im.quantize(36, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).getpalette()[:108]
