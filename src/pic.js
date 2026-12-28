@@ -44,7 +44,7 @@ function evenT(t, max, z) {
 }
 /* the whole picture for one address */
 async function drawPic(x, v) {
-  const s = parse(x), n = s.mode === "news" && s.id && newsBy[s.id], c1 = s.seat && seatBy[s.seat], vw = viewBy[v || s.view || TB.front.view]; await Promise.all([document.fonts.load("700 30px Besley"), document.fonts.load('400 14px "Schibsted Grotesk"'), document.fonts.load('700 14px "Schibsted Grotesk"')]).catch(() => 0);
+  const s = parse(x), n = pieceOf(s), c1 = s.seat && seatBy[s.seat], vw = viewBy[v || s.view || TB.front.view]; await Promise.all([document.fonts.load("700 30px Besley"), document.fonts.load('400 14px "Schibsted Grotesk"'), document.fonts.load('700 14px "Schibsted Grotesk"')]).catch(() => 0);
   const e = document.createElement("canvas"); e.width = PICW * 2; e.height = PICH * 2; const c = e.getContext("2d"); c.scale(2, 2); c.fillStyle = "#12324A"; c.fillRect(0, 0, PICW, PICH); c.textBaseline = "alphabetic";
   const m = 24, q = n ? whenOf(n) : c1 ? `${c1.boss}, ${coName(c1.id)}` : vw.q, t = n ? n.title : c1 ? ANSWER[vw.id](c1).h : viewH(vw), sizes = [[36, 40], [32, 36], [29, 33], [26, 30]], fit = sizes.find(([z]) => evenT(t, PICW - m * 2, z).length <= (z > 30 ? 2 : 3)) || sizes[3], L = evenT(t, PICW - m * 2, fit[0]);
   c.save(); c.translate(m, 19); c.scale(.75, .75); c.strokeStyle = c.fillStyle = "#fff"; c.lineWidth = 4.6; c.lineCap = c.lineJoin = "round"; c.stroke(new Path2D("M4 26V20H12V13H20V7H25")); const dt = new Path2D(); dt.arc(26, 7, 4.6, 0, 7); c.fill(dt); c.restore(); word(c, "Metriqs", m + 31, 39, 23, 700, "#fff", "left", HED); word(c, longDate(DATA.meta.asOf), PICW - m, 38, 14, 400, "#B9D3E4", "right");

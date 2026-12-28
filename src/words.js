@@ -14,6 +14,7 @@ function metaOf(x) {
       if (c) return { t: `${chairT(c)}: ${coName(c.id)} in the race to AGI`, d: seatPost(c, "closest") };
       return s.view ? { t: v.q.replace(/\?$/, "") + "? The race to AGI, as a poker table", d: viewH(v) } : { t: "Who is winning the race to AGI, and can they pay for it?", d: `The race as a poker table: ${T.seats.length} players, their hands and their money. ${viewH(v)}` }; }
     case "news": { const n = s.id && DATA.news.find(q => q.id === s.id); return n ? { t: n.title, d: n.sum } : { t: "All stories", d: "Every Metriqs story on the race to AGI, newest first: what happened, how it fits, and the game behind it." }; }
+    case "explained": { const n = s.id && DATA.explained.find(q => q.id === s.id); return n ? { t: n.title, d: n.sum } : { t: "Explained", d: "Longer pieces on how the race to AGI is paid for, written for people who have never read about it." }; }
     case "words": return { t: "Every term, in plain words", d: "Compute, equity, cloud credits, the prisoner's dilemma and more: the words of the AI race, each explained in a sentence or two." };
     case "flows": return { t: "Money in, money out: who funds the AI labs, and who they pay", d: "Equity, compute and cloud credits, drawn to one scale. Who has bought a share of OpenAI and Anthropic, and what the two labs have promised to pay." };
     case "frontier": {

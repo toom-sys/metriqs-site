@@ -78,18 +78,19 @@ const verb = l => l.supply ? "buys from" : l.type === "covers" ? (l.from === "ma
 const STATUS = { signed: "Signed", held: "Stake held", conditional: "Signed, conditional", statement: "Company statement", announced: "Announced" };
 
 /* Addresses. Every view has a plain name, such as company-nvidia. On metriqs.io that becomes /company/nvidia/. In a private preview it sits after the #. */
-const addrOf = s => s.mode === "home" ? (s.seat ? (s.view === "contagion" ? "fold-" : "seat-") + s.seat : s.view && s.view !== DATA.table.front.view ? "table-" + s.view : "home") : s.mode === "company" ? "company-" + s.id : s.mode === "link" ? "link-" + s.n : s.mode === "group" ? "group-" + s.id : s.mode === "level" ? "level-" + s.id : s.mode === "story" ? "story-" + DATA.stories[s.i].id : s.mode === "map" ? "money" : s.mode === "news" ? (s.id ? "news-" + s.id : "news") : s.mode === "help" ? "reading" : s.mode === "frontier" ? (s.lab ? "lab-" + s.lab : s.board && s.board !== DATA.meta.open ? "frontier-" + s.board : "frontier") : s.mode;
+const addrOf = s => s.mode === "home" ? (s.seat ? (s.view === "contagion" ? "fold-" : "seat-") + s.seat : s.view && s.view !== DATA.table.front.view ? "table-" + s.view : "home") : s.mode === "company" ? "company-" + s.id : s.mode === "link" ? "link-" + s.n : s.mode === "group" ? "group-" + s.id : s.mode === "level" ? "level-" + s.id : s.mode === "story" ? "story-" + DATA.stories[s.i].id : s.mode === "map" ? "money" : s.mode === "news" ? (s.id ? "news-" + s.id : "news") : s.mode === "explained" ? (s.id ? "explained-" + s.id : "explained") : s.mode === "help" ? "reading" : s.mode === "frontier" ? (s.lab ? "lab-" + s.lab : s.board && s.board !== DATA.meta.open ? "frontier-" + s.board : "frontier") : s.mode;
 /* the reverse. An unknown name opens the home page. */
 function parse(x) {
   const j = x.indexOf("-"), a = j < 0 ? x : x.slice(0, j), b = j < 0 ? "" : x.slice(j + 1);
   if (a === "company" && byId[b]) return { mode: "company", id: b }; if (a === "link" && byN[b]) return { mode: "link", n: +b }; if (a === "group" && DATA.groups[b]) return { mode: "group", id: b }; if (a === "level" && DATA.tiers.some(t => t[0] === b)) return { mode: "level", id: b };
   if (a === "story") { const i = DATA.stories.findIndex(s => s.id === b); if (i >= 0) return { mode: "story", i }; } if (a === "lab" && DATA.labs[b]) return { mode: "frontier", lab: b }; if (a === "frontier" && (!b || DATA.boards[b])) return { mode: "frontier", board: b || DATA.meta.open };
   if (a === "news" && b && DATA.news.some(n => n.id === b)) return { mode: "news", id: b };
+  if (a === "explained" && b && DATA.explained.some(n => n.id === b)) return { mode: "explained", id: b };
   if (a === "table" && DATA.table.views.some(v => v.id === b)) return { mode: "home", view: b }; if (a === "seat" && DATA.table.seats.some(q => q.id === b)) return { mode: "home", seat: b }; if (a === "fold" && DATA.table.seats.some(q => q.id === b)) return { mode: "home", view: "contagion", seat: b };
-  if (!b) { if (a === "money") return { mode: "map" }; if (a === "reading") return { mode: "help" }; if (["news", "words", "flows", "stories", "worth", "game", "goal", "sources"].includes(a)) return { mode: a }; } return { mode: "home" };
+  if (!b) { if (a === "money") return { mode: "map" }; if (a === "reading") return { mode: "help" }; if (["news", "explained", "words", "flows", "stories", "worth", "game", "goal", "sources"].includes(a)) return { mode: a }; } return { mode: "home" };
 }
 /* every address the site has, the main pages first */
-const allAddrs = () => ["home", ...DATA.table.views.filter(v => v.id !== DATA.table.front.view).map(v => "table-" + v.id), ...DATA.table.seats.map(q => "seat-" + q.id), ...DATA.table.seats.map(q => "fold-" + q.id), "news", ...DATA.news.map(n => "news-" + n.id), "flows", "words", "frontier", ...DATA.meta.boards.filter(b => b !== DATA.meta.open).map(b => "frontier-" + b), "money", "game", "goal", "sources", "stories", "worth", "reading", ...DATA.tiers.map(t => "level-" + t[0]), ...Object.keys(DATA.groups).map(g => "group-" + g), ...DATA.nodes.map(n => "company-" + n.id), ...DATA.stories.map(s => "story-" + s.id), ...Object.keys(DATA.labs).map(l => "lab-" + l), ...DATA.links.map(l => "link-" + l.n)];
+const allAddrs = () => ["home", ...DATA.table.views.filter(v => v.id !== DATA.table.front.view).map(v => "table-" + v.id), ...DATA.table.seats.map(q => "seat-" + q.id), ...DATA.table.seats.map(q => "fold-" + q.id), "news", ...DATA.news.map(n => "news-" + n.id), "explained", ...DATA.explained.map(n => "explained-" + n.id), "flows", "words", "frontier", ...DATA.meta.boards.filter(b => b !== DATA.meta.open).map(b => "frontier-" + b), "money", "game", "goal", "sources", "stories", "worth", "reading", ...DATA.tiers.map(t => "level-" + t[0]), ...Object.keys(DATA.groups).map(g => "group-" + g), ...DATA.nodes.map(n => "company-" + n.id), ...DATA.stories.map(s => "story-" + s.id), ...Object.keys(DATA.labs).map(l => "lab-" + l), ...DATA.links.map(l => "link-" + l.n)];
 const pathOf = x => x === "home" ? "/" : "/" + x.replace("-", "/") + "/";
 
 /* The title and one-line description of every address: used in the browser tab, in search results and on preview cards. */
@@ -108,6 +109,7 @@ function metaOf(x) {
       if (c) return { t: `${chairT(c)}: ${coName(c.id)} in the race to AGI`, d: seatPost(c, "closest") };
       return s.view ? { t: v.q.replace(/\?$/, "") + "? The race to AGI, as a poker table", d: viewH(v) } : { t: "Who is winning the race to AGI, and can they pay for it?", d: `The race as a poker table: ${T.seats.length} players, their hands and their money. ${viewH(v)}` }; }
     case "news": { const n = s.id && DATA.news.find(q => q.id === s.id); return n ? { t: n.title, d: n.sum } : { t: "All stories", d: "Every Metriqs story on the race to AGI, newest first: what happened, how it fits, and the game behind it." }; }
+    case "explained": { const n = s.id && DATA.explained.find(q => q.id === s.id); return n ? { t: n.title, d: n.sum } : { t: "Explained", d: "Longer pieces on how the race to AGI is paid for, written for people who have never read about it." }; }
     case "words": return { t: "Every term, in plain words", d: "Compute, equity, cloud credits, the prisoner's dilemma and more: the words of the AI race, each explained in a sentence or two." };
     case "flows": return { t: "Money in, money out: who funds the AI labs, and who they pay", d: "Equity, compute and cloud credits, drawn to one scale. Who has bought a share of OpenAI and Anthropic, and what the two labs have promised to pay." };
     case "frontier": {
@@ -147,6 +149,9 @@ const fig = (kind, id, cls) => `<div class="fig${cls ? " " + cls : ""}" data-fig
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const dNews = d => { const q = new Date(d + "T00:00:00Z"); return `${q.getUTCDate()} ${MONTH[q.getUTCMonth()]}`; }, dWeek = d => DAYS[new Date(d + "T00:00:00Z").getUTCDay()];
 const NEWS = DATA.news, newsBy = {}; NEWS.forEach(n => newsBy[n.id] = n);
+/* longer pieces. They share the stories' drawings, posts and pictures, so they sit in the same look-up under their full address */
+const GUIDES = DATA.explained.slice().sort((a, b) => a.d < b.d ? 1 : -1); GUIDES.forEach(n => newsBy["explained-" + n.id] = n);
+const pieceOf = s => s.id && (s.mode === "news" ? newsBy[s.id] : s.mode === "explained" ? newsBy["explained-" + s.id] : null) || null;
 const newest = NEWS.slice().sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0), LEAD = newsBy[DATA.meta.lead];
 const coming = NEWS.find(n => n.next);
 const whenOf = n => n.next ? n.when : dNews(n.d);
@@ -159,7 +164,7 @@ function menuItems() {
   const p = bestOf("puzzles"), o = bestOf("overall"), t = bestOf("tasks"), v = bestOf("votes"), rest = newest.filter(n => n !== LEAD && !n.next).slice(0, 3);
   return [
     ["home", "The table", "Who leads, and can they pay", viewH(viewBy[TB.front.view]), "home", TB.views.map(q => [q.id === TB.front.view ? "home" : "table-" + q.id, q.q])],
-    ["news", "News", "What just happened, and why", LEAD.title, "news-" + LEAD.id, [...rest.map(n => ["news-" + n.id, n.title]), ["news", "All stories"]]],
+    ["news", "News", "What just happened, and why", LEAD.title, "news-" + LEAD.id, [...rest.map(n => ["news-" + n.id, n.title]), ["explained", "Explained: the longer pieces"], ["news", "All stories"]]],
     ["frontier", "Models", "Who has the best AI today", `${DATA.labs[o.lab].name} leads the all-round test`, "frontier-overall", [["frontier", `Puzzle games: ${wScore(DATA.boards.puzzles, p.v)}`], ["frontier-overall", `All-round: ${wScore(DATA.boards.overall, o.v)}`], ["frontier-tasks", `Long tasks: ${wScore(DATA.boards.tasks, t.v)}`], ["frontier-votes", `People's votes: ${wScore(DATA.boards.votes, v.v)}`]]],
     ["money", "Money", "Who pays whom", "Money in, money out", "flows", [["money", "The full money map"], ["worth", "What each company is worth"], ["group-neoclouds", "Neoclouds, up close"], ["stories", "Fourteen stories in the money"]]],
     ["game", "The game", "Why nobody slows down first", "Race or slow", "game", [["game", "Play it yourself"], ["story-exit", "Who can walk away"], ["story-both", "Who backs both labs"], ["story-china", "China runs its own track"]]],
@@ -180,14 +185,14 @@ const item = n => `<article class="item"><a href="${esc(HREF("news-" + n.id))}" 
 const slot = k => DATA.meta.ads ? `<aside class="slot slot-${k}" aria-label="Advertisement"><span>Advertisement</span></aside>` : "";
 /* a headline: each sentence on its own line, each word ready to rise */
 const words1 = t => { let i = 0; return t.split(/(?<=[.?!]) /).map(s => `<span class="sn">${s.split(" ").map(w => `<span class="w" style="--i:${i++}"><span>${esc(w)}</span></span>`).join(" ")}</span>`).join(" "); };
-const footHtml = () => `<footer class="sf"><div><b>Metriqs</b><p>Who is winning the race to AGI, and can they pay for it? The players, the money and the risk, each figure traced to its source. Free to read. This is not investment advice, and it does not predict that any company will fail.</p><p>Built with Claude, which is made by Anthropic, one of the companies we cover.</p></div><nav aria-label="More">${[["news", "All stories"], ["words", "Every term, explained"], ["sources", "Sources and updates"], ["reading", "How to read the map"], ["worth", "Company values"]].map(([a, t]) => lk(a, t)).join("")}<a href="https://x.com/t_p_cameron" rel="me noopener" target="_blank">Follow on X</a></nav></footer>`;
+const footHtml = () => `<footer class="sf"><div><b>Metriqs</b><p>Who is winning the race to AGI, and can they pay for it? The players, the money and the risk, each figure traced to its source. Free to read. This is not investment advice, and it does not predict that any company will fail.</p><p>Built with Claude, which is made by Anthropic, one of the companies we cover.</p></div><nav aria-label="More">${[["news", "All stories"], ["explained", "Explained"], ["words", "Every term, explained"], ["sources", "Sources and updates"], ["reading", "How to read the map"], ["worth", "Company values"]].map(([a, t]) => lk(a, t)).join("")}<a href="https://x.com/t_p_cameron" rel="me noopener" target="_blank">Follow on X</a></nav></footer>`;
 
 /* ---------- the table: six questions, nine chairs ---------- */
 const tableTo = v => v === TB.front.view ? "home" : "table-" + v;
 const tabsHtml = v => `<nav class="tabs" aria-label="Questions about the table"><ul>${TB.views.map(q => `<li><a href="${esc(HREF(tableTo(q.id)))}" data-go="${tableTo(q.id)}" data-view="${q.id}"${q.id === v ? ' aria-current="true"' : ""}>${q.tab}</a></li>`).join("")}</ul></nav>`;
 const srcLine = a => a.map(([k, l]) => cite(k, l)).join("; ");
 /* what goes on X: the words, and the address that carries the picture */
-const xText = (x, v) => { const s = parse(x), n = s.mode === "news" && s.id && newsBy[s.id]; return n ? n.post || n.title : s.seat ? seatPost(seatBy[s.seat], v || s.view || TB.front.view) : live1(viewBy[s.view || TB.front.view].post); };
+const xText = (x, v) => { const s = parse(x), n = pieceOf(s); return n ? n.post || n.title : s.seat ? seatPost(seatBy[s.seat], v || s.view || TB.front.view) : live1(viewBy[s.view || TB.front.view].post); };
 const xLink = (x, v) => `https://x.com/intent/post?text=${encodeURIComponent(xText(x, v) + "\n\n")}&url=${encodeURIComponent("https://metriqs.io" + pathOf(x))}`;
 const shareHtml = (x, v) => `<div class="shr"><a class="x" href="${esc(xLink(x, v))}" target="_blank" rel="noopener">Post on X</a><button class="x" type="button" data-pic="${x}"${v ? ` data-v="${v}"` : ""}>Share the picture</button></div>`;
 const rowHtml = r => `<li${r.kind ? ` class="k-${r.kind}"` : ""}><div class="ra"><span>${esc(r.a)}</span>${r.tag ? `<strong class="tg t-${r.tag}">${esc(r.v)}</strong>` : r.v ? `<strong>${esc(r.v)}</strong>` : ""}</div><p>${esc(r.t)}${r.s ? ` <a class="sr" href="${esc(DATA.sources[r.s.k].url)}" target="_blank" rel="noopener" title="${esc(DATA.sources[r.s.k].name + ", " + DATA.sources[r.s.k].date + (r.s.loc ? ". " + r.s.loc : ""))}">${esc(DATA.sources[r.s.k].name.replace(/, quarter to .*$/, "").replace(/^S&P Global Ratings, .*$/, "S&P").replace(/ final prospectus \(424B4\)/, " prospectus").replace(/, press report/, " (press)"))}</a>` : ""}</p></li>`;
@@ -237,6 +242,19 @@ function storyHtml(n) {
 <div class="wrap cols"><div class="text"><section><h2>What happened</h2>${paras(n.what)}</section>${n.big ? `<section><h2>The big picture</h2>${paras(n.big)}</section>` : ""}${n.view ? `<section class="qv"><h2>What it moves</h2><p>${arw(tableTo(n.view), viewBy[n.view].q)}</p></section>` : ""}${slot("c")}${n.game ? `<section class="ga1"><h2>The game</h2><p class="note">Our own reading, not a sourced fact.</p>${paras(n.game)}</section>` : ""}</div>
 <aside><h2>In this story</h2><ul class="who">${co.map(c => `<li>${lk("company-" + c.id, `<b>${esc(c.name)}</b><span>${c.v ? money(c.v) : ""}</span>`)}</li>`).join("")}</ul><h2>Sources</h2><ul class="srcs">${n.src.map(([k, l]) => `<li>${cite(k, l)}</li>`).join("")}</ul>${n.press ? "<p class=\"note\">Some of this comes from press reports, and we say so where it does. The money map only changes when a company or a regulator puts the figure in writing.</p>" : ""}${n.nodes.includes("anthropic") ? "<p class=\"note\">Metriqs is built with Claude, which Anthropic makes.</p>" : ""}${shareHtml("news-" + n.id)}</aside></div>
 <section class="wrap sec"><div class="sh"><h2>More stories</h2>${arw("news", "All stories")}</div><div class="cards">${nx.map(cardHtml).join("")}</div></section><div class="wrap">${footHtml()}</div></article>`;
+}
+/* ---------- explained: longer pieces that stay true for months ---------- */
+const guideCard = n => `<article class="card"><a href="${esc(HREF("explained-" + n.id))}" data-go="explained-${n.id}">${fig(n.fig, "explained-" + n.id, "mini")}<p class="when">${esc(n.when)}</p><h3>${nb(n.title)}</h3><p>${esc(n.sum)}</p></a></article>`;
+function guideHtml(n) {
+  const co = n.nodes.map(k => byId[k]).filter(Boolean), more = GUIDES.filter(m => m !== n).slice(0, 3);
+  return `<article class="story"><header class="wrap"><p class="when"><b>Explained</b>${esc(n.when)}</p><h1>${nb(n.title)}</h1><p class="stand">${esc(n.sum)}</p></header>
+<div class="band"><div class="wrap">${fig(n.fig, "explained-" + n.id, "live")}</div></div>
+<div class="wrap cols"><div class="text">${n.body.map(([t, p]) => `<section><h2>${esc(t)}</h2>${paras(p)}</section>`).join("")}<section class="qv"><h2>See it at the table</h2><p>${arw(tableTo(n.view), viewBy[n.view].q)}</p></section></div>
+<aside><h2>In this piece</h2><ul class="who">${co.map(c => `<li>${lk("company-" + c.id, `<b>${esc(c.name)}</b><span>${c.v ? money(c.v) : ""}</span>`)}</li>`).join("")}</ul><h2>Sources</h2><ul class="srcs">${n.src.map(([k, l]) => `<li>${cite(k, l)}</li>`).join("")}</ul><p class="note">Metriqs is built with Claude, which Anthropic makes.</p>${shareHtml("explained-" + n.id)}</aside></div>
+${more.length ? `<section class="wrap sec"><div class="sh"><h2>More explained</h2></div><div class="cards">${more.map(guideCard).join("")}</div></section>` : ""}<section class="wrap sec"><div class="sh"><h2>Latest stories</h2>${arw("news", "All stories")}</div><div class="cards">${newest.filter(m => !m.next).slice(0, 3).map(cardHtml).join("")}</div></section><div class="wrap">${footHtml()}</div></article>`;
+}
+function guidesHtml() {
+  return `<div class="wrap list"><header class="ph"><h1>Explained</h1><p class="stand">Longer pieces on how the race is paid for, written for people who have never read about it.</p></header><div class="cards">${GUIDES.map(guideCard).join("")}</div>${footHtml()}</div>`;
 }
 /* ---------- every story ---------- */
 function newsHtml() {
@@ -794,7 +812,7 @@ const here = () => { const n = decodeURIComponent(location.hash.slice(1)); if (!
 const docEl = document.scrollingElement || document.documentElement, getY = () => docEl.scrollTop, setY = v => docEl.scrollTo({ top: v, behavior: "instant" });
 let atAddr = null, leftAt = 0;
 function mark(s, silent) {
-  const x = addrOf(s), TB = { home: "home", news: "news", words: "", frontier: "frontier", game: "game", goal: "goal", sources: "" }, tab = s.mode in TB ? TB[s.mode] : "money"; menuEl.querySelectorAll(".ml").forEach(a => a.dataset.go === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  const x = addrOf(s), TB = { home: "home", news: "news", explained: "news", words: "", frontier: "frontier", game: "game", goal: "goal", sources: "" }, tab = s.mode in TB ? TB[s.mode] : "money"; menuEl.querySelectorAll(".ml").forEach(a => a.dataset.go === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.title = titleOf(x); const was = atAddr; atAddr = x; if (silent) return; const v = s.mode === "home" ? s.view : undefined; /* a chair keeps the question that was open */
   try { if (was === x) { if (PATHS && v) history.replaceState({ ...history.state, v }, ""); return; } if (PATHS) { history.replaceState({ ...history.state, y: leftAt }, ""); history.pushState({ y: 0, v }, "", pathOf(x)); } else if (location.hash.slice(1) !== x) history.replaceState(null, "", "#" + x); } catch (e) {}
 }
@@ -951,6 +969,13 @@ const FIG = {
     Tx(g, 0, 16, all, { c: c.ink, max: w }); return { g, h: y1 + 12 + Tx(g, 0, y1 + 28, done, { c: c.gold, w: 700, max: w }) };
   },
   /* plain bars, for any story that comes down to sizes. The rows are in news.json, under "bars" */
+  /* cash brought in for each $1 spent on building, straight from the table's own figures. The line marks $1 */
+  cover(w, n, c, o) {
+    const g = S("g", {}), R = SEATS.filter(s => s.kind === "builder" && ratioOf(s)).sort((a, b) => ratioOf(b) - ratioOf(a)), mini = o.mini, tiny = mini && w < 240, m = tiny ? 8 : mini ? 16 : 0, s = mini ? 14 : 16, lab = tiny ? 0 : Math.max(...R.map(r => tws(coName(r.id), s, 700))) + 12, val = tiny ? 0 : tws("$1.47", s, 700) + 10, k = (w - m * 2 - lab - val) / ratioOf(R[0]), step = mini ? (o.h - m * 2 - (tiny ? 0 : 18)) / R.length : 46, bh = step * (mini ? .66 : .7), y0 = mini ? m + (tiny ? 0 : 18) : 28, x1 = m + lab + k;
+    R.forEach((r, i) => { const y = y0 + i * step, v = ratioOf(r), ty = y + bh / 2 + s * .35; if (!tiny) { Tx(g, m, ty, coName(r.id), { s, w: 700, c: c.ink }); const x0 = m + lab + v * k + 8; Tx(g, x0 < x1 + 6 && x0 + tws(cents(v), s, 700) > x1 - 6 ? x1 + 8 : x0, ty, cents(v), { s, w: 700, c: c.ink }); } R4(g, m + lab, y, Math.max(3, v * k), bh, { fill: v >= 1 ? c.blue : c.gold }); });
+    const H1 = y0 + R.length * step - (step - bh); g.append(S("line", { x1, x2: x1, y1: y0 - 5, y2: H1 + 4, stroke: c.ink, "stroke-width": 2, "stroke-dasharray": "4 4" })); if (!tiny) Tx(g, x1, y0 - 11, "$1 spent", { s: 14, w: 400, a: "middle", c: c.ink });
+    return { g, h: mini ? o.h : H1 + 8, t: "Cash each business brings in for every $1 it spends on building: " + R.map(r => `${coName(r.id)} ${cents(ratioOf(r))}`).join(", ") + "." };
+  },
   bars(w, n, c, o) {
     const g = S("g", {}), R = n.bars, mini = o.mini, tiny = mini && w < 240, m = tiny ? 8 : mini ? 16 : 0, s = mini ? 14 : 16, top = Math.max(...R.map(r => r.v)), lh = mini ? 18 : 22, gap = tiny ? 8 : mini ? (o.h < 190 ? 16 : 24) : 30, LS = R.map(r => tiny ? [] : wrapT(r.t, w - m * 2, s, 700)), bh = tiny ? 14 : mini ? Math.max(20, Math.min(40, (o.h - m * 2 - gap * (R.length - 1) - LS.reduce((a, L) => a + L.length * lh + 4, 0)) / R.length)) : 56, hs = LS.map(L => (tiny ? 0 : L.length * lh + (mini ? 4 : 6)) + bh), all = hs.reduce((a, b) => a + b, 0) + gap * (R.length - 1);
     let y = mini ? Math.max(m, (o.h - all) / 2) : 0;
@@ -1259,7 +1284,7 @@ function setView(v) {
   if (!mapReady || was !== "money") { mapReady = true; const s = sheet.style.transition; sheet.style.transition = "none"; layout(); fitAll(true); requestAnimationFrame(() => sheet.style.transition = s); }
   if (!mapPlayed && !reduce && !STILL) setTimeout(() => { if (!mapPlayed && view === "money" && sel.mode === "map" && !hl && !playing) { mapPlayed = true; play(); } }, 600);
 }
-const PAGES = { home: vText, news: vText, words: vText, flows: vText, frontier: vFrontier, game: vGame, goal: vGoal, sources: vSources };
+const PAGES = { home: vText, news: vText, explained: vText, words: vText, flows: vText, frontier: vFrontier, game: vGame, goal: vGoal, sources: vSources };
 const link = (to, cls, ...kids) => h("a", { cls, href: urlOf(to), "data-go": to }, kids);
 
 /* ---------- frontier: one chart, one leaderboard, four tests ---------- */
@@ -1449,7 +1474,7 @@ function vGoal() {
 }
 
 /* The pages made of words: the front page, the stories, the terms and the money bands. Their markup is in text.js, so the built page and the browser show the same thing. */
-const TEXTPAGE = { home: s => homeHtml(s), news: s => s.id ? storyHtml(newsBy[s.id]) : newsHtml(), words: () => wordsHtml(), flows: () => flowsHtml() };
+const TEXTPAGE = { home: s => homeHtml(s), news: s => s.id ? storyHtml(newsBy[s.id]) : newsHtml(), explained: s => s.id ? guideHtml(pieceOf(s)) : guidesHtml(), words: () => wordsHtml(), flows: () => flowsHtml() };
 function vText(s) {
   const at1 = addrOf(s), built = page.dataset.at === at1, here = s.mode === "home" && $("#tbl"); if (!built && !here) { page.innerHTML = TEXTPAGE[s.mode](s); page.dataset.at = at1; }
   if (s.mode === "home") { page.dataset.at = at1; tableShow(s); if (here && here._up) return; $("#tbl")._up = 1; markNew(); }
@@ -1562,7 +1587,7 @@ function evenT(t, max, z) {
 }
 /* the whole picture for one address */
 async function drawPic(x, v) {
-  const s = parse(x), n = s.mode === "news" && s.id && newsBy[s.id], c1 = s.seat && seatBy[s.seat], vw = viewBy[v || s.view || TB.front.view]; await Promise.all([document.fonts.load("700 30px Besley"), document.fonts.load('400 14px "Schibsted Grotesk"'), document.fonts.load('700 14px "Schibsted Grotesk"')]).catch(() => 0);
+  const s = parse(x), n = pieceOf(s), c1 = s.seat && seatBy[s.seat], vw = viewBy[v || s.view || TB.front.view]; await Promise.all([document.fonts.load("700 30px Besley"), document.fonts.load('400 14px "Schibsted Grotesk"'), document.fonts.load('700 14px "Schibsted Grotesk"')]).catch(() => 0);
   const e = document.createElement("canvas"); e.width = PICW * 2; e.height = PICH * 2; const c = e.getContext("2d"); c.scale(2, 2); c.fillStyle = "#12324A"; c.fillRect(0, 0, PICW, PICH); c.textBaseline = "alphabetic";
   const m = 24, q = n ? whenOf(n) : c1 ? `${c1.boss}, ${coName(c1.id)}` : vw.q, t = n ? n.title : c1 ? ANSWER[vw.id](c1).h : viewH(vw), sizes = [[36, 40], [32, 36], [29, 33], [26, 30]], fit = sizes.find(([z]) => evenT(t, PICW - m * 2, z).length <= (z > 30 ? 2 : 3)) || sizes[3], L = evenT(t, PICW - m * 2, fit[0]);
   c.save(); c.translate(m, 19); c.scale(.75, .75); c.strokeStyle = c.fillStyle = "#fff"; c.lineWidth = 4.6; c.lineCap = c.lineJoin = "round"; c.stroke(new Path2D("M4 26V20H12V13H20V7H25")); const dt = new Path2D(); dt.arc(26, 7, 4.6, 0, 7); c.fill(dt); c.restore(); word(c, "Metriqs", m + 31, 39, 23, 700, "#fff", "left", HED); word(c, longDate(DATA.meta.asOf), PICW - m, 38, 14, 400, "#B9D3E4", "right");
@@ -1586,7 +1611,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-pic]
 /* ---------- preview cards: the picture X and other sites show beside a link. Only drawn when tools/cards.py asks for them ---------- */
 const labBoard = l => DATA.meta.boards.map(BD).find(B => B.id !== "votes" && B.rank.some(r => r.lab === l)) || BD("votes");
 function cardView(x) {
-  const s = parse(x), m = metaOf(x), n = s.mode === "company" && byId[s.id], l = s.mode === "link" && byN[s.n], q0 = s.mode === "news" && s.id ? newsBy[s.id] : null, P = BD(s.board || DATA.meta.open), art = h("div", { cls: "ca" });
+  const s = parse(x), m = metaOf(x), n = s.mode === "company" && byId[s.id], l = s.mode === "link" && byN[s.n], q0 = pieceOf(s), P = BD(s.board || DATA.meta.open), art = h("div", { cls: "ca" });
   if (s.mode === "home") {
     const v = viewBy[s.view || TB.front.view], c1 = s.seat && seatBy[s.seat], t = c1 ? ANSWER[v.id](c1).h : viewH(v), W1 = 330, room = c1 && v.id !== "contagion" ? 96 : 168; let F = 36; while (F > 18 && evenT(t, W1, F).length * F * 1.1 > room) F -= 1;
     document.body.classList.add("cardm"); page.replaceChildren(); document.body.append(h("div", { cls: "cv tcard" + (c1 && v.id !== "contagion" ? " withh" : "") }, h("div", { cls: "felt", id: "felt" }), h("div", { cls: "tct" }, h("div", { cls: "cb" }, $(".brand svg").cloneNode(true), "Metriqs"), h("p", {}, c1 ? `${c1.boss}, ${coName(c1.id)}` : v.q), h("strong", { css: `font-size:${F}px` }, evenT(t, W1, F).map((l, i) => [i ? h("br") : null, l])))));
@@ -1596,6 +1621,7 @@ function cardView(x) {
   let big = "", t = m.t, d = "";
   if (q0) { t = q0.title; d = q0.when; }
   else if (s.mode === "news") { t = "The race to AGI: what happened, and why"; }
+  else if (s.mode === "explained") { t = "The AI race, explained"; d = "How it is paid for, in plain words"; }
   else if (s.mode === "words") { t = "The words of the AI race, in plain English"; }
   else if (s.mode === "flows") { t = "Money in, money out"; d = "Who funds OpenAI and Anthropic, and who they pay"; }
   else if (s.mode === "frontier" && !s.lab) { big = fmt(P, lead(P).v); t = { puzzles: "The best AI score on puzzles people clear", overall: "The best AI model on Epoch's index", tasks: "How long a job AI can finish", votes: "The AI model people prefer" }[P.id]; d = lead(P).m.replace(" (early)", ""); }
@@ -1613,7 +1639,7 @@ function cardView(x) {
   if (s.mode === "frontier") { const p = h("div", { cls: "plot" }); art.append(p); if (s.lab) { cardOpen = s.lab; draw1(p, labBoard(s.lab), false); } else draw1(p, P, false); return; }
   if (s.mode === "words") { art.classList.add("tiles4"); art.innerHTML = ["level", "loop", "board", "guarantee"].map(termPic).join(""); return; }
   if (s.mode === "sources") { smallMap(art, null, false); return; }
-  const f = h("div", { cls: "fig mini", "data-fig": q0 ? q0.fig || "table" : { news: "lead", flows: "flow", game: "board", goal: "dates" }[s.mode], "data-id": q0 ? q0.id : "" }); if (s.mode === "flows") art.classList.add("dk", "deep"); art.append(f); drawFig(f, true);
+  const f = h("div", { cls: "fig mini", "data-fig": q0 ? q0.fig || "table" : { news: "lead", explained: "cover", flows: "flow", game: "board", goal: "dates" }[s.mode], "data-id": q0 ? (s.mode === "explained" ? "explained-" : "") + q0.id : "" }); if (s.mode === "flows") art.classList.add("dk", "deep"); art.append(f); drawFig(f, true);
 }
 
 /* ---------- start ---------- */

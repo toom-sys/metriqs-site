@@ -68,6 +68,10 @@ Order on the page is by date, newest first. A story marked `next` is about a dat
 
 A date that has passed needs no edit. The site marks it as passed on the day and moves on to the next one.
 
+## The longer pieces
+
+`data/explained.json` holds the pieces under Explained. Each has an `id`, a date, a headline (`title`), one or two lines (`sum`), the words for X (`post`), a drawing (`fig`), the question it leads to (`view`), and a `body`: a list of headings, each with its paragraphs. `cover` draws the cash figures straight from `table.json`. The figures in the text are typed in, so read the piece again whenever new results go in.
+
 ## The daily news run
 
 A Grok routine looks for news twice a day and saves what it finds as `race.json` in the public queue. A second routine opens each source again and marks each item confirmed or rejected. Nothing in that file is trusted.
