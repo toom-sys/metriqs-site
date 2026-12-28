@@ -1,5 +1,5 @@
 name: Race update
-# Twice a day this reads what the Grok run saved in the public queue, takes what passes the rules in tools/import.js,
+# Twice a day this reads what the Grok run saved in the public race-desk repository, takes what passes the rules in tools/import.js,
 # builds the pages and opens a pull request. It cannot publish: a person reads the pull request and merges it.
 on:
   schedule:
@@ -21,7 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Read what the Grok run found
-        run: git clone --quiet --depth 1 https://github.com/toom-sys/x-queue ../queue && ls ../queue
+        run: |
+          if ! GIT_TERMINAL_PROMPT=0 git clone --quiet --depth 1 https://github.com/toom-sys/race-desk ../queue; then echo "::warning::The race-desk repository could not be read"; mkdir -p ../queue; fi
+          ls ../queue
       - name: List what a person has already closed
         run: |
           { gh pr list --state closed --limit 40 --author "app/github-actions" --json body,mergedAt --jq '.[] | select(.mergedAt == null) | .body'
