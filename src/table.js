@@ -135,7 +135,7 @@ function tableShow(s) {
 }
 const feltWatch = new ResizeObserver(() => { if (feltE && feltE.isConnected && GT && Math.floor(feltE.clientWidth) !== GT.w) paintT(); });
 document.addEventListener("click", e => {
-  const a = e.target.closest && e.target.closest("#tbl .tabs a, .six a, .bk1"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); e.stopPropagation(); const keep = a.closest(".tabs") && TS.seat; go(keep ? { mode: "home", seat: TS.seat, view: a.dataset.view } : { mode: "home", view: a.dataset.view }); if (a.closest(".six")) { setY(0); $("#th").setAttribute("tabindex", "-1"); $("#th").focus({ preventScroll: true }); }
+  const a = e.target.closest && e.target.closest("#tbl .tabs a, .six a, .bk1"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); e.stopPropagation(); const keep = a.closest(".tabs") && TS.seat; go(keep ? { mode: "home", seat: TS.seat, view: a.dataset.view } : { mode: "home", view: a.dataset.view }); if (a.matches(".bk1") && $("#felt").getBoundingClientRect().top < headH()) setY(0); if (a.closest(".six")) { setY(0); $("#th").setAttribute("tabindex", "-1"); $("#th").focus({ preventScroll: true }); }
 }, true);
 
 /* ---------- what is new since the last visit. It is kept in this browser only and is never sent anywhere ---------- */
