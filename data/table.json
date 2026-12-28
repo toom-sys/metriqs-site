@@ -673,7 +673,7 @@
  ],
  "neo": {
   "coreweave": {
-   "t": "Earned $5.6bn and spent $23.6bn on building in nine months. It has $10.6bn of debt due within a year, and $4.1bn of cash.",
+   "t": "Brought in $5.6bn and spent $23.6bn on building in nine months. It has $10.6bn of debt due within a year, and $4.1bn of cash.",
    "src": "CRWV",
    "loc": "Balance sheet and cash flow statement",
    "rating": {
@@ -890,17 +890,13 @@
    "q": "Where do the neoclouds fit?",
    "h": "Neoclouds buy chips on credit. Nvidia has promised to rent up to $32bn back.",
    "p": [
-    "A [[neocloud]] is a young company that rents out AI computers. It raises money, buys chips and signs up the big players. CoreWeave buys all its AI chips from Nvidia. In nine months it spent $23.6bn on building, brought in $5.6bn from its business and borrowed $27.0bn.",
+    "A [[neocloud|neocloud]] is a young company that rents out AI computers. It raises money, buys chips and signs up the big players. CoreWeave buys all its AI chips from Nvidia. In nine months it spent $23.6bn on building, brought in $5.6bn from its business and borrowed $27.0bn.",
     "Nvidia helps them along. It has put money into four of the six here, or said it will. It has also agreed to rent back up to $32bn of the computers it sells them. That promise counts only once the neocloud has raised the money and the computers are running. Nvidia says most of it has not started."
    ],
    "src": [
     [
      "CRWV",
-     "Cash flow statement"
-    ],
-    [
-     "CRWV",
-     "Risk factors, suppliers"
+     "cash flow statement, and risk factors on suppliers"
     ],
     [
      "NVDA",
@@ -981,14 +977,15 @@
      "Nvidia's credit slips"
     ]
    ],
-   "post": "Cash brought in for each $1 spent on building data centres:\n\nMicrosoft $1.47\nMeta $1.17\nGoogle 96c\nAmazon 65c\nOracle 50c\nSpaceX 27c\n\nLoans and new shares fill the gap.",
-   "key": "Figures are the cash brought in for each $1 spent on building. Red means less than $1."
+   "post": "Cash each business brings in for every $1 it spends on building:\n\nMicrosoft $1.47\nMeta $1.17\nGoogle 96c\nAmazon 65c\nOracle 50c\nSpaceX 27c\n\nLoans and new shares fill the gap.",
+   "key": "Figures are the cash brought in for each $1 spent on building. Red means less than $1.",
+   "note": "Building means everything a company spends on property and equipment. Amazon's includes warehouses, and SpaceX's includes rockets. Microsoft's figures cover three months, Oracle's six and the others' nine."
   },
   {
    "id": "contagion",
    "tab": "Contagion",
    "q": "If one folds, who feels it?",
-   "h": "Everyone but Meta has money riding on the two leaders.",
+   "h": "On our map, everyone but Meta has money riding on the two leaders.",
    "p": [
     "Tap a player to take it out of the game. Red lines run to whoever would feel it directly: a customer lost, a stake marked down, a supplier gone.",
     "On our map Anthropic is tied to {hit:anthropic} other names and OpenAI to {hit:openai}. Anthropic's count is higher partly because its prospectus tells us more. S&P says guarantees and backstops spread the risk around, and that circular deals could make a downturn worse."
@@ -1018,7 +1015,7 @@
     ]
    ],
    "note": "This shows who is tied to whom. It is not a forecast about any company.",
-   "post": "If Anthropic failed, {hit:anthropic} names on our map would feel it directly. If OpenAI did, {hit:openai} would. At the top table only Meta has nothing riding on either. This is a map of ties, not a forecast.",
+   "post": "If Anthropic failed, {hit:anthropic} names on our map would feel it directly. If OpenAI did, {hit:openai} would. Of the nine players at our table, only Meta has nothing riding on either. This is a map of ties, not a forecast.",
    "key": "Figures count the names on our map that would feel it directly.",
    "key2": "Red names would feel it directly: they lose a stake, sales, a host, chips or a guarantee. Dashed names would feel it at one remove."
   }
