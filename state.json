@@ -1,0 +1,428 @@
+{
+ "about": "What metriqs.io says today. Read this before looking for news. Everything here is already on the site.",
+ "asOf": "2026-12-27",
+ "questions": [
+  {
+   "id": "closest",
+   "question": "Who is winning the race to AGI?",
+   "answer": "OpenAI and Anthropic are level. Google is seven weeks back.",
+   "page": "https://metriqs.io/"
+  },
+  {
+   "id": "layers",
+   "question": "Who owns the five layers?",
+   "answer": "Google holds all five cards. The two leaders hold two each.",
+   "page": "https://metriqs.io/table/layers/"
+  },
+  {
+   "id": "backers",
+   "question": "Who funds whom?",
+   "answer": "Three players own part of both leaders. One of them deals the cards.",
+   "page": "https://metriqs.io/table/backers/"
+  },
+  {
+   "id": "neoclouds",
+   "question": "Where do the neoclouds fit?",
+   "answer": "Neoclouds buy chips on credit. Nvidia has promised to rent up to $32bn back.",
+   "page": "https://metriqs.io/table/neoclouds/"
+  },
+  {
+   "id": "default",
+   "question": "Can they pay for it?",
+   "answer": "Of six big builders, only Microsoft and Meta bring in enough to cover it.",
+   "page": "https://metriqs.io/table/default/"
+  },
+  {
+   "id": "contagion",
+   "question": "If one folds, who feels it?",
+   "answer": "On our map, everyone but Meta has money riding on the two leaders.",
+   "page": "https://metriqs.io/table/contagion/"
+  }
+ ],
+ "scores": [
+  {
+   "lab": "openai",
+   "player": "openai",
+   "model": "GPT-Ada",
+   "score": 177.3,
+   "released": "2026-12-21"
+  },
+  {
+   "lab": "anthropic",
+   "player": "anthropic",
+   "model": "Claude Opus 5.6",
+   "score": 174.7,
+   "released": "2026-12-21"
+  },
+  {
+   "lab": "google",
+   "player": "google",
+   "model": "Gemini 4 Neon",
+   "score": 170.9,
+   "released": "2026-11-18"
+  },
+  {
+   "lab": "meta",
+   "player": "meta",
+   "model": "Muse Wonder",
+   "score": 161.7,
+   "released": "2026-10-12"
+  },
+  {
+   "lab": "xai",
+   "player": "spacex",
+   "model": "Grok 4.6",
+   "score": 158,
+   "released": "2026-08-12"
+  },
+  {
+   "lab": "amazon",
+   "player": "amazon",
+   "model": "Amazon Ergo",
+   "score": 157.2,
+   "released": "2026-12-01"
+  }
+ ],
+ "scoresRead": "2026-12-25",
+ "players": [
+  {
+   "id": "openai",
+   "company": "OpenAI",
+   "chief": "Sam Altman",
+   "cards": {
+    "power": "soon",
+    "chips": "soon",
+    "sites": "rent",
+    "models": "own",
+    "apps": "own"
+   },
+   "sp": null
+  },
+  {
+   "id": "microsoft",
+   "company": "Microsoft",
+   "chief": "Satya Nadella",
+   "cards": {
+    "power": "rent",
+    "chips": "own",
+    "sites": "own",
+    "models": "own",
+    "apps": "own"
+   },
+   "sp": {
+    "grade": "AAA",
+    "outlook": "stable"
+   }
+  },
+  {
+   "id": "oracle",
+   "company": "Oracle",
+   "chief": "Clay Magouyrk and Mike Sicilia",
+   "cards": {
+    "power": "none",
+    "chips": "rent",
+    "sites": "own",
+    "models": "none",
+    "apps": "own"
+   },
+   "sp": {
+    "grade": "BBB-",
+    "outlook": "stable"
+   }
+  },
+  {
+   "id": "nvidia",
+   "company": "Nvidia",
+   "chief": "Jensen Huang",
+   "cards": {
+    "power": "none",
+    "chips": "own",
+    "sites": "rent",
+    "models": "own",
+    "apps": "none"
+   },
+   "sp": {
+    "grade": "AA-",
+    "outlook": "negative"
+   }
+  },
+  {
+   "id": "amazon",
+   "company": "Amazon",
+   "chief": "Andy Jassy",
+   "cards": {
+    "power": "rent",
+    "chips": "own",
+    "sites": "own",
+    "models": "own",
+    "apps": "own"
+   },
+   "sp": {
+    "grade": "AA",
+    "outlook": "stable"
+   }
+  },
+  {
+   "id": "google",
+   "company": "Google",
+   "chief": "Sundar Pichai",
+   "cards": {
+    "power": "own",
+    "chips": "own",
+    "sites": "own",
+    "models": "own",
+    "apps": "own"
+   },
+   "sp": {
+    "grade": "AA+",
+    "outlook": "stable"
+   }
+  },
+  {
+   "id": "spacex",
+   "company": "SpaceX",
+   "chief": "Elon Musk",
+   "cards": {
+    "power": "own",
+    "chips": "rent",
+    "sites": "own",
+    "models": "own",
+    "apps": "own"
+   },
+   "sp": {
+    "grade": "BBB",
+    "outlook": "stable"
+   }
+  },
+  {
+   "id": "meta",
+   "company": "Meta",
+   "chief": "Mark Zuckerberg",
+   "cards": {
+    "power": "rent",
+    "chips": "own",
+    "sites": "own",
+    "models": "own",
+    "apps": "own"
+   },
+   "sp": {
+    "grade": "AA-",
+    "outlook": "negative"
+   }
+  },
+  {
+   "id": "anthropic",
+   "company": "Anthropic",
+   "chief": "Dario Amodei",
+   "cards": {
+    "power": "none",
+    "chips": "rent",
+    "sites": "rent",
+    "models": "own",
+    "apps": "own"
+   },
+   "sp": null
+  }
+ ],
+ "neoclouds": [
+  {
+   "id": "coreweave",
+   "company": "CoreWeave",
+   "sp": {
+    "grade": "B+",
+    "outlook": "positive"
+   }
+  },
+  {
+   "id": "nebius",
+   "company": "Nebius",
+   "sp": null
+  },
+  {
+   "id": "nscale",
+   "company": "Nscale",
+   "sp": null
+  },
+  {
+   "id": "lambda",
+   "company": "Lambda",
+   "sp": null
+  },
+  {
+   "id": "crusoe",
+   "company": "Crusoe",
+   "sp": null
+  },
+  {
+   "id": "fluidstack",
+   "company": "Fluidstack",
+   "sp": null
+  }
+ ],
+ "others": [
+  "broadcom",
+  "apollo",
+  "softbank",
+  "alibaba",
+  "amd",
+  "cerebras",
+  "tsmc",
+  "asml",
+  "micron",
+  "tencent",
+  "zai",
+  "minimax",
+  "cambricon",
+  "samsung",
+  "skhynix",
+  "gev",
+  "constellation",
+  "vistra",
+  "talen",
+  "blackrock",
+  "blueowl",
+  "chubb",
+  "munichre",
+  "beazley",
+  "marsh"
+ ],
+ "next": [
+  {
+   "date": "2026-12-31",
+   "title": "Sam Altman's AGI date"
+  },
+  {
+   "date": "2027-01-01",
+   "title": "Trump's deadline on the chip bill"
+  },
+  {
+   "date": "2027-01-31",
+   "title": "New York votes on its data centre freeze"
+  },
+  {
+   "date": "2027-02-05",
+   "title": "The big builders report"
+  },
+  {
+   "date": "2027-03-31",
+   "title": "Anthropic's own date, and Nscale's money"
+  }
+ ],
+ "stories": [
+  {
+   "id": "paused-saturday",
+   "date": "2026-12-23",
+   "title": "Paused on Saturday. Racing by Monday.",
+   "sources": [
+    "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
+    "https://community.openai.com/t/introducing-openai-voyager-and-gpt-ada/1444596",
+    "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "https://anthropic.com/news/piloting-a-speed-limit",
+    "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+    "https://epoch.ai/eci",
+    "https://www.presidency.ucsb.edu/documents/white-house-accord-super-intelligence",
+    "https://darioamodei.com/post/we-must-pace-the-frontier-part-2"
+   ]
+  },
+  {
+   "id": "ohio-listing",
+   "date": "2026-12-25",
+   "title": "The share sale behind OpenAI's Ohio site is on hold",
+   "sources": [
+    "https://thenextweb.com/news/sb-energy-ipo-pause-softbank-ohio-data-centre",
+    "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+    "https://group.softbank/en/news/press/20261001"
+   ]
+  },
+  {
+   "id": "chip-bill",
+   "date": "2026-12-24",
+   "title": "Trump says he will sign the chip curbs on China",
+   "sources": [
+    "https://thenextweb.com/news/trump-sign-chip-export-bill-up-to-president-china",
+    "https://epoch.ai/eci",
+    "https://darioamodei.com/post/we-must-pace-the-frontier-part-2"
+   ]
+  },
+  {
+   "id": "new-york-freeze",
+   "date": "2026-12-23",
+   "title": "New York puts its freeze on big data centres into law",
+   "sources": [
+    "https://www.governor.ny.gov/news/governor-hochul-signs-nations-strongest-data-center-protections-law",
+    "https://thenextweb.com/news/new-york-data-centre-freeze-law-hochul-36-megawatts",
+    "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+   ]
+  },
+  {
+   "id": "nvidia-rating",
+   "date": "2026-12-22",
+   "title": "Nvidia backs $118bn of other companies' bills. Its own credit just slipped",
+   "sources": [
+    "https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3679945",
+    "https://www.techi.com/nvidia-credit-rating-sp-downgrade-debt-trigger/",
+    "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+   ]
+  },
+  {
+   "id": "nvidia-model",
+   "date": "2026-12-22",
+   "title": "Nvidia says it will build leading AI models too",
+   "sources": [
+    "https://news.sulat.com/2026/12/24/nvidia-frontier-models/",
+    "https://openai.com/index/accelerating-the-next-phase-ai/",
+    "https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/ant-20261119.htm",
+    "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+   ]
+  },
+  {
+   "id": "speed-limit",
+   "date": "2026-12-21",
+   "title": "Anthropic tried a 14-day speed limit on itself",
+   "sources": [
+    "https://anthropic.com/news/piloting-a-speed-limit",
+    "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "https://darioamodei.com/post/we-must-pace-the-frontier-part-2"
+   ]
+  },
+  {
+   "id": "safety-club",
+   "date": "2026-12-21",
+   "title": "The labs' safety club grows to eight. It still has no penalties",
+   "sources": [
+    "https://www.frontiermodelforum.org/updates/announcement-nvidia-and-spacexsi-join-the-frontier-model-forum/"
+   ]
+  },
+  {
+   "id": "oracle-orders",
+   "date": "2026-12-15",
+   "title": "Oracle has $638bn of orders, and has to build first",
+   "sources": [
+    "https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/orcl-20261130.htm",
+    "https://openai.com/index/five-new-stargate-sites/"
+   ]
+  },
+  {
+   "id": "altman-date",
+   "date": "2026-12-27",
+   "title": "Sam Altman's AGI date falls on 31 December",
+   "sources": [
+    "https://time.com/article/2026/08/26/openai-sam-altman-interview/",
+    "https://www.axios.com/2026/09/03/openai-astra-gpt-6-agi-brockman",
+    "https://arxiv.org/abs/2401.02843",
+    "https://blogs.microsoft.com/blog/2025/10/28/the-next-chapter-of-the-microsoft-openai-partnership/",
+    "https://blogs.microsoft.com/blog/2026/04/27/the-next-phase-of-the-microsoft-openai-partnership/"
+   ]
+  },
+  {
+   "id": "nscale-pause",
+   "date": "2026-12-09",
+   "title": "Nscale stops building Anthropic's site until it finds the money",
+   "sources": [
+    "https://thenextweb.com/news/nscale-monarch-campus-pause-anthropic-anyscale-deal-ends",
+    "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm",
+    "https://www.prnewswire.co.uk/news-releases/nscale-raises-2-billion-in-series-c--the-largest-in-european-history-302707952.html"
+   ]
+  }
+ ]
+}

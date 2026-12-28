@@ -43,6 +43,19 @@ run("deal that does not say what it is",["STOP","say what it is"],ed=>{ed("links
 run("cloud credits on a contract",["STOP","only a stake"],ed=>{ed("links",l=>{l[0].cloud={src:"FTC25",loc:"p.1",t:"x"}});log(ed)});
 run("new story goes to a person",["ASK","new or changed"],ed=>{ed("news",n=>{n.push({...n[1],id:"another-story"})});log(ed)});
 /* the live site can be older than the stories: it must be compared with, not refused */
-{const L=path.join(os.tmpdir(),"metriqs-live");fs.rmSync(L,{recursive:true,force:true});fs.cpSync(S,L,{recursive:true});["news","glossary"].forEach(f=>fs.rmSync(`${L}/${f}.json`));const c=JSON.parse(fs.readFileSync(`${L}/changes.json`));fs.writeFileSync(`${L}/changes.json`,JSON.stringify(c.filter(x=>x.d!==c.map(y=>y.d).sort().pop())));let out;try{out=execFileSync("node",[path.join(__dirname,"check.js"),L,S,"2026-12-28"]).toString()}catch(e){out=e.stdout.toString()}const ok=out.split("\n")[0]==="ASK"&&/news .*new or changed/.test(out);if(!ok)bad++;console.log(ok?"ok   ":"WRONG","live site from before the stories  -> "+out.split("\n")[0]);fs.rmSync(L,{recursive:true,force:true})}
+/* the table on the front page, and the short stories */
+run("short story goes to a person",["ASK","new or changed"],ed=>{ed("news",n=>{n.push({id:"short-one",d:"2026-12-28",when:"28 December 2026",title:"A short story",sum:"One line.",view:"default",seat:"nvidia",was:"AA-",now:"A+",post:"One line for a post.",nodes:["nvidia"],what:["What happened."],src:[["SPNV",""]]})});log(ed,["SPNV"])});
+run("short story that moves no question",["STOP","which question it moves"],ed=>{ed("news",n=>{n.push({id:"short-one",d:"2026-12-28",when:"28 December 2026",title:"A short story",sum:"One line.",post:"One line.",nodes:[],what:["What happened."],src:[["SPNV",""]]})});log(ed)});
+run("post too long for X",["STOP","over 255"],ed=>{ed("news",n=>{n[0].post="a ".repeat(140)});log(ed)});
+run("link inside a post",["STOP","no links"],ed=>{ed("news",n=>{n[0].post="Read https://example.com now"});log(ed)});
+run("moved figure with no chair",["STOP","needs a question and a chair"],ed=>{ed("news",n=>{n[3].now="36MW"});log(ed)});
+run("grade that S&P does not give",["STOP","is not an S&P grade"],ed=>{ed("table",t=>{t.seats[1].rating.g="A++"});log(ed,["SPOUT"])});
+run("card in a state we do not know",["STOP","no known state"],ed=>{ed("table",t=>{t.seats[0].hand.chips[0]="maybe"});log(ed)});
+run("chair for a company not on the map",["STOP","is not on the map"],ed=>{ed("table",t=>{t.seats[0].id="ghostco"});log(ed)});
+run("card with no source",["STOP","is not in sources.json"],ed=>{ed("table",t=>{t.seats[0].hand.chips[2]="MADEUP"});log(ed)});
+run("grade cut goes to a person",["ASK","S&P's grade goes from"],ed=>{ed("table",t=>{t.seats.find(s=>s.id==="oracle").rating.g="BB+"});log(ed,["SPOUT"])});
+run("card that changes hands goes to a person",["ASK","card goes from"],ed=>{ed("table",t=>{t.seats[0].hand.chips[0]="own"});log(ed,["OAIJ"])});
+run("new boss goes to a person",["ASK","gives up the chair"],ed=>{ed("table",t=>{t.seats[1].boss="Someone Else"});log(ed,["MSFT"])});
+{const L=path.join(os.tmpdir(),"metriqs-live");fs.rmSync(L,{recursive:true,force:true});fs.cpSync(S,L,{recursive:true});["news","glossary","table"].forEach(f=>fs.rmSync(`${L}/${f}.json`));const c=JSON.parse(fs.readFileSync(`${L}/changes.json`));fs.writeFileSync(`${L}/changes.json`,JSON.stringify(c.filter(x=>x.d!==c.map(y=>y.d).sort().pop())));let out;try{out=execFileSync("node",[path.join(__dirname,"check.js"),L,S,"2026-12-28"]).toString()}catch(e){out=e.stdout.toString()}const ok=out.split("\n")[0]==="ASK"&&/news .*new or changed/.test(out);if(!ok)bad++;console.log(ok?"ok   ":"WRONG","live site from before the stories and the table  -> "+out.split("\n")[0]);fs.rmSync(L,{recursive:true,force:true})}
 console.log(bad?bad+" WRONG":"ALL CAUGHT");
 process.exit(bad?1:0);

@@ -1,0 +1,62 @@
+name: Race update
+# Twice a day this reads what the Grok run saved in the public queue, takes what passes the rules in tools/import.js,
+# builds the pages and opens a pull request. It cannot publish: a person reads the pull request and merges it.
+on:
+  schedule:
+    - cron: "20 7,19 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency:
+  group: race-update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read what the Grok run found
+        run: git clone --quiet --depth 1 https://github.com/toom-sys/x-queue ../queue && ls ../queue
+      - name: List what a person has already closed
+        run: |
+          { gh pr list --state closed --limit 40 --author "app/github-actions" --json body,mergedAt --jq '.[] | select(.mergedAt == null) | .body'
+            gh issue list --state all --limit 40 --author "app/github-actions" --json body --jq '.[].body'; } | sed -n 's/^Items: //p' | tr '\n' ',' | tr -cd 'a-z0-9, -' > ../closed.txt
+      - name: Take what passes the rules
+        id: take
+        run: |
+          if [ ! -f ../queue/race.json ]; then echo "No race.json yet"; exit 0; fi
+          node tools/import.js ../queue/race.json --skip "$(cat ../closed.txt)" --note ../note.md
+      - name: Build the pages, draw the cards and check everything
+        if: steps.take.outputs.changed == 'true'
+        env:
+          CARDS: ${{ steps.take.outputs.cards }}
+        run: |
+          set -o pipefail
+          git worktree add --quiet ../live HEAD
+          { node tools/check.js ../live/data data && node tools/build.js; } 2>&1 | tee ../log.txt
+          pip install --quiet playwright pillow
+          { python3 tools/cards.py $CARDS && node tools/build.js && node tools/build.js --verify; } 2>&1 | tee -a ../log.txt
+      - name: Open the pull request
+        if: steps.take.outputs.changed == 'true'
+        env:
+          COUNT: ${{ steps.take.outputs.count }}
+        run: |
+          rm -rf tools/__pycache__
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --quiet -B race-update && git add -A && git commit --quiet -m "Race update: $COUNT new" && git push --quiet --force origin race-update
+          TITLE="Race update, $(date -u '+%-d %B'): $COUNT new"
+          if [ "$(gh pr list --head race-update --state open --json number --jq length)" = "0" ]; then gh pr create --base main --head race-update --title "$TITLE" --body-file ../note.md; else gh pr edit race-update --title "$TITLE" --body-file ../note.md; fi
+      - name: Say when results are out
+        if: steps.take.outputs.changed != 'true' && steps.take.outputs.results != '' && steps.take.outputs.results != '0'
+        run: gh issue create --title "New results are out" --body-file ../note.md
+      - name: Say when it needs Claude
+        if: failure()
+        run: |
+          touch ../note.md ../log.txt
+          { echo "The daily run found something it could not put on the site by itself. Open the Metriqs project in Claude and paste this in."; echo; echo '```'; tail -c 1500 ../log.txt; echo '```'; echo; cat ../note.md; } > ../issue.md
+          gh issue create --title "Race update needs Claude" --body-file ../issue.md

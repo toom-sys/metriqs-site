@@ -124,5 +124,17 @@
 "TECHISP":{"name":"TECHi, press report","date":"23 Dec 2026","url":"https://www.techi.com/nvidia-credit-rating-sp-downgrade-debt-trigger/"},
 "SULAT":{"name":"Sulat, press report","date":"24 Dec 2026","url":"https://news.sulat.com/2026/12/24/nvidia-frontier-models/"},
 "FMF":{"name":"Frontier Model Forum announcement","date":"21 Dec 2026","url":"https://www.frontiermodelforum.org/updates/announcement-nvidia-and-spacexsi-join-the-frontier-model-forum/"},
-"FTC25":{"name":"US Federal Trade Commission staff report on AI partnerships","date":"Jan 2025","url":"https://www.ftc.gov/system/files/ftc_gov/pdf/p246201_aipartnerships6breport_redacted.pdf"}
+"FTC25":{"name":"US Federal Trade Commission staff report on AI partnerships","date":"Jan 2025","url":"https://www.ftc.gov/system/files/ftc_gov/pdf/p246201_aipartnerships6breport_redacted.pdf"},
+"CAKE":{"name":"Jensen Huang, AI Is a 5-Layer Cake, Nvidia blog","date":"10 Mar 2026","url":"https://blogs.nvidia.com/blog/ai-5-layer-cake/"},
+"OAISB":{"name":"OpenAI and SoftBank statement on SB Energy","date":"9 Jan 2026","url":"https://openai.com/index/stargate-sb-energy-partnership/"},
+"OAIJ":{"name":"OpenAI and Broadcom statement on the Jalapeño chip","date":"24 June 2026","url":"https://openai.com/index/openai-broadcom-jalapeno-inference-chip/"},
+"MAIA":{"name":"Microsoft statement on the Maia 200 chip","date":"26 Jan 2026","url":"https://blogs.microsoft.com/blog/2026/01/26/maia-200-the-ai-accelerator-built-for-inference/"},
+"MTIA":{"name":"Meta statement on its MTIA chips","date":"11 Mar 2026","url":"https://about.fb.com/news/2026/03/expanding-metas-custom-silicon-to-power-our-ai-workloads/"},
+"TNWBILL":{"name":"The Next Web, press report","date":"24 Dec 2026","url":"https://thenextweb.com/news/openai-compute-bill-90-billion-2027-ipo"},
+"SPOUT":{"name":"S&P Global Ratings, Outlook 2027 on AI returns","date":"1 Dec 2026","url":"https://www.spglobal.com/ratings/en/regulatory/article/outlook-2027-will-ai-returns-catch-up-with-hyperscalers-investments-and-which-segments-are-most-at-risk-s101718518"},
+"SPGOOG":{"name":"S&P Global Ratings, notice on Alphabet's notes","date":"2 Nov 2026","url":"https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3653037"},
+"SPCW":{"name":"S&P Global Ratings, notice on APLD ComputeCo, which names CoreWeave's grade","date":"10 Nov 2026","url":"https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3657562"},
+"SPDEF":{"name":"S&P Global Ratings, global corporate default study, 1981 to 2024","date":"27 Mar 2025","url":"https://maalot.co.il/Publications/FTS20250331162126.pdf"},
+"NEBMS":{"name":"Nebius statement on Microsoft","date":"8 Sept 2025","url":"https://nebius.com/newsroom/nebius-announces-multi-billion-dollar-agreement-with-microsoft-for-ai-infrastructure"},
+"METAQ4":{"name":"Meta results, fourth quarter of 2025","date":"28 Jan 2026","url":"https://www.sec.gov/Archives/edgar/data/1326801/000162828026003832/meta-12312025xexhibit991.htm"}
 }
