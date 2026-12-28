@@ -1,0 +1,95 @@
+[
+ {
+  "id": "cash",
+  "d": "2026-12-28",
+  "when": "28 December 2026",
+  "title": "How much of the AI building can each company pay for itself?",
+  "sum": "For every $1 Microsoft spends on building, its business brings in $1.47. SpaceX's brings in 27 cents.",
+  "fig": "cover",
+  "nodes": [
+   "microsoft",
+   "meta",
+   "google",
+   "amazon",
+   "oracle",
+   "spacex"
+  ],
+  "view": "default",
+  "post": "Six companies are building most of AI's data centres. Only Microsoft and Meta bring in enough cash to cover what they spend. SpaceX's business brings in 27 cents for each $1. How the sum works, and what it leaves out:",
+  "body": [
+   [
+    "The sum",
+    [
+     "Think of a café. It sells coffee, and it pays for beans, wages and rent. What is left in the till is the cash the business brought in. Then it buys a new oven. That is spending on building.",
+     "We divide the first figure by the second. In the three months to 30 September, Microsoft's business brought in $58.0bn. It spent $39.4bn on property and equipment. So it brought in $1.47 for each $1 it spent.",
+     "Both figures come from the cash flow statement that every listed company has to file."
+    ]
+   ],
+   [
+    "Under $1 does not mean losing money",
+    [
+     "Each of the six businesses took in more cash than it paid out day to day. A figure under $1 means the building cost more than the business made in the same months. The rest has to come from savings, loans or new shares.",
+     "Google came close, at 96 cents. In the same nine months it raised $85.2bn of debt and sold $61.9bn of new shares. Amazon, at 65 cents, borrowed $115bn. SpaceX, at 27 cents, raised $85.7bn when it listed in June."
+    ]
+   ],
+   [
+    "Look twice at Oracle",
+    [
+     "Oracle shows 50 cents. Of the $29.5bn it brought in over six months, $11.9bn was customers paying in advance. That is real cash, but Oracle still owes the work. Leave it out and the figure is about 30 cents. That second sum is ours, not Oracle's."
+    ]
+   ],
+   [
+    "Why the two leaders are not on the list",
+    [
+     "OpenAI and Anthropic mostly rent. Anthropic spent only $0.9bn on property of its own in nine months, so this sum would make it look far richer than it is.",
+     "For a renter, the bill is what counts. At the end of September Anthropic had $146.6bn to hand, counting a loan it had not used, and $70.7bn due within a year. OpenAI is private and publishes no accounts."
+    ]
+   ],
+   [
+    "What the sum leaves out",
+    [
+     "Not all of the building is for AI. Amazon's figure includes warehouses, and SpaceX's includes rockets.",
+     "The months differ. Microsoft's figure covers three, Oracle's six and the others' nine.",
+     "It leaves out equipment a company leases, debts it has to repay, and money paid to shareholders. It also leaves out savings. Google had $265bn of cash and securities at the end of September.",
+     "So this is a measure of who needs other people's money to keep building. It does not say who will run out."
+    ]
+   ],
+   [
+    "When it changes",
+    [
+     "The big builders report again in late January and February. We will redraw the chart then."
+    ]
+   ]
+  ],
+  "src": [
+   [
+    "MSFT",
+    "Cash flow statement, p.6"
+   ],
+   [
+    "META",
+    "Cash flow statement, p.10"
+   ],
+   [
+    "GOOG",
+    "Cash flow statement, p.9, and balance sheet, p.4"
+   ],
+   [
+    "AMZN",
+    "Cash flow statement, p.3"
+   ],
+   [
+    "ORCL",
+    "Cash flow statement, p.5"
+   ],
+   [
+    "SPCX",
+    "Cash flow statement, p.9"
+   ],
+   [
+    "ANT",
+    "p.143 and cash flow statement"
+   ]
+  ]
+ }
+]

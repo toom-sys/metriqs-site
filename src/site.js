@@ -20,7 +20,7 @@ function setView(v) {
   if (!mapReady || was !== "money") { mapReady = true; const s = sheet.style.transition; sheet.style.transition = "none"; layout(); fitAll(true); requestAnimationFrame(() => sheet.style.transition = s); }
   if (!mapPlayed && !reduce && !STILL) setTimeout(() => { if (!mapPlayed && view === "money" && sel.mode === "map" && !hl && !playing) { mapPlayed = true; play(); } }, 600);
 }
-const PAGES = { home: vText, news: vText, words: vText, flows: vText, frontier: vFrontier, game: vGame, goal: vGoal, sources: vSources };
+const PAGES = { home: vText, news: vText, explained: vText, words: vText, flows: vText, frontier: vFrontier, game: vGame, goal: vGoal, sources: vSources };
 const link = (to, cls, ...kids) => h("a", { cls, href: urlOf(to), "data-go": to }, kids);
 
 /* ---------- frontier: one chart, one leaderboard, four tests ---------- */

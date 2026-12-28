@@ -15,6 +15,9 @@ const fig = (kind, id, cls) => `<div class="fig${cls ? " " + cls : ""}" data-fig
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const dNews = d => { const q = new Date(d + "T00:00:00Z"); return `${q.getUTCDate()} ${MONTH[q.getUTCMonth()]}`; }, dWeek = d => DAYS[new Date(d + "T00:00:00Z").getUTCDay()];
 const NEWS = DATA.news, newsBy = {}; NEWS.forEach(n => newsBy[n.id] = n);
+/* longer pieces. They share the stories' drawings, posts and pictures, so they sit in the same look-up under their full address */
+const GUIDES = DATA.explained.slice().sort((a, b) => a.d < b.d ? 1 : -1); GUIDES.forEach(n => newsBy["explained-" + n.id] = n);
+const pieceOf = s => s.id && (s.mode === "news" ? newsBy[s.id] : s.mode === "explained" ? newsBy["explained-" + s.id] : null) || null;
 const newest = NEWS.slice().sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0), LEAD = newsBy[DATA.meta.lead];
 const coming = NEWS.find(n => n.next);
 const whenOf = n => n.next ? n.when : dNews(n.d);
@@ -27,7 +30,7 @@ function menuItems() {
   const p = bestOf("puzzles"), o = bestOf("overall"), t = bestOf("tasks"), v = bestOf("votes"), rest = newest.filter(n => n !== LEAD && !n.next).slice(0, 3);
   return [
     ["home", "The table", "Who leads, and can they pay", viewH(viewBy[TB.front.view]), "home", TB.views.map(q => [q.id === TB.front.view ? "home" : "table-" + q.id, q.q])],
-    ["news", "News", "What just happened, and why", LEAD.title, "news-" + LEAD.id, [...rest.map(n => ["news-" + n.id, n.title]), ["news", "All stories"]]],
+    ["news", "News", "What just happened, and why", LEAD.title, "news-" + LEAD.id, [...rest.map(n => ["news-" + n.id, n.title]), ["explained", "Explained: the longer pieces"], ["news", "All stories"]]],
     ["frontier", "Models", "Who has the best AI today", `${DATA.labs[o.lab].name} leads the all-round test`, "frontier-overall", [["frontier", `Puzzle games: ${wScore(DATA.boards.puzzles, p.v)}`], ["frontier-overall", `All-round: ${wScore(DATA.boards.overall, o.v)}`], ["frontier-tasks", `Long tasks: ${wScore(DATA.boards.tasks, t.v)}`], ["frontier-votes", `People's votes: ${wScore(DATA.boards.votes, v.v)}`]]],
     ["money", "Money", "Who pays whom", "Money in, money out", "flows", [["money", "The full money map"], ["worth", "What each company is worth"], ["group-neoclouds", "Neoclouds, up close"], ["stories", "Fourteen stories in the money"]]],
     ["game", "The game", "Why nobody slows down first", "Race or slow", "game", [["game", "Play it yourself"], ["story-exit", "Who can walk away"], ["story-both", "Who backs both labs"], ["story-china", "China runs its own track"]]],
@@ -48,14 +51,14 @@ const item = n => `<article class="item"><a href="${esc(HREF("news-" + n.id))}" 
 const slot = k => DATA.meta.ads ? `<aside class="slot slot-${k}" aria-label="Advertisement"><span>Advertisement</span></aside>` : "";
 /* a headline: each sentence on its own line, each word ready to rise */
 const words1 = t => { let i = 0; return t.split(/(?<=[.?!]) /).map(s => `<span class="sn">${s.split(" ").map(w => `<span class="w" style="--i:${i++}"><span>${esc(w)}</span></span>`).join(" ")}</span>`).join(" "); };
-const footHtml = () => `<footer class="sf"><div><b>Metriqs</b><p>Who is winning the race to AGI, and can they pay for it? The players, the money and the risk, each figure traced to its source. Free to read. This is not investment advice, and it does not predict that any company will fail.</p><p>Built with Claude, which is made by Anthropic, one of the companies we cover.</p></div><nav aria-label="More">${[["news", "All stories"], ["words", "Every term, explained"], ["sources", "Sources and updates"], ["reading", "How to read the map"], ["worth", "Company values"]].map(([a, t]) => lk(a, t)).join("")}<a href="https://x.com/t_p_cameron" rel="me noopener" target="_blank">Follow on X</a></nav></footer>`;
+const footHtml = () => `<footer class="sf"><div><b>Metriqs</b><p>Who is winning the race to AGI, and can they pay for it? The players, the money and the risk, each figure traced to its source. Free to read. This is not investment advice, and it does not predict that any company will fail.</p><p>Built with Claude, which is made by Anthropic, one of the companies we cover.</p></div><nav aria-label="More">${[["news", "All stories"], ["explained", "Explained"], ["words", "Every term, explained"], ["sources", "Sources and updates"], ["reading", "How to read the map"], ["worth", "Company values"]].map(([a, t]) => lk(a, t)).join("")}<a href="https://x.com/t_p_cameron" rel="me noopener" target="_blank">Follow on X</a></nav></footer>`;
 
 /* ---------- the table: six questions, nine chairs ---------- */
 const tableTo = v => v === TB.front.view ? "home" : "table-" + v;
 const tabsHtml = v => `<nav class="tabs" aria-label="Questions about the table"><ul>${TB.views.map(q => `<li><a href="${esc(HREF(tableTo(q.id)))}" data-go="${tableTo(q.id)}" data-view="${q.id}"${q.id === v ? ' aria-current="true"' : ""}>${q.tab}</a></li>`).join("")}</ul></nav>`;
 const srcLine = a => a.map(([k, l]) => cite(k, l)).join("; ");
 /* what goes on X: the words, and the address that carries the picture */
-const xText = (x, v) => { const s = parse(x), n = s.mode === "news" && s.id && newsBy[s.id]; return n ? n.post || n.title : s.seat ? seatPost(seatBy[s.seat], v || s.view || TB.front.view) : live1(viewBy[s.view || TB.front.view].post); };
+const xText = (x, v) => { const s = parse(x), n = pieceOf(s); return n ? n.post || n.title : s.seat ? seatPost(seatBy[s.seat], v || s.view || TB.front.view) : live1(viewBy[s.view || TB.front.view].post); };
 const xLink = (x, v) => `https://x.com/intent/post?text=${encodeURIComponent(xText(x, v) + "\n\n")}&url=${encodeURIComponent("https://metriqs.io" + pathOf(x))}`;
 const shareHtml = (x, v) => `<div class="shr"><a class="x" href="${esc(xLink(x, v))}" target="_blank" rel="noopener">Post on X</a><button class="x" type="button" data-pic="${x}"${v ? ` data-v="${v}"` : ""}>Share the picture</button></div>`;
 const rowHtml = r => `<li${r.kind ? ` class="k-${r.kind}"` : ""}><div class="ra"><span>${esc(r.a)}</span>${r.tag ? `<strong class="tg t-${r.tag}">${esc(r.v)}</strong>` : r.v ? `<strong>${esc(r.v)}</strong>` : ""}</div><p>${esc(r.t)}${r.s ? ` <a class="sr" href="${esc(DATA.sources[r.s.k].url)}" target="_blank" rel="noopener" title="${esc(DATA.sources[r.s.k].name + ", " + DATA.sources[r.s.k].date + (r.s.loc ? ". " + r.s.loc : ""))}">${esc(DATA.sources[r.s.k].name.replace(/, quarter to .*$/, "").replace(/^S&P Global Ratings, .*$/, "S&P").replace(/ final prospectus \(424B4\)/, " prospectus").replace(/, press report/, " (press)"))}</a>` : ""}</p></li>`;
@@ -105,6 +108,19 @@ function storyHtml(n) {
 <div class="wrap cols"><div class="text"><section><h2>What happened</h2>${paras(n.what)}</section>${n.big ? `<section><h2>The big picture</h2>${paras(n.big)}</section>` : ""}${n.view ? `<section class="qv"><h2>What it moves</h2><p>${arw(tableTo(n.view), viewBy[n.view].q)}</p></section>` : ""}${slot("c")}${n.game ? `<section class="ga1"><h2>The game</h2><p class="note">Our own reading, not a sourced fact.</p>${paras(n.game)}</section>` : ""}</div>
 <aside><h2>In this story</h2><ul class="who">${co.map(c => `<li>${lk("company-" + c.id, `<b>${esc(c.name)}</b><span>${c.v ? money(c.v) : ""}</span>`)}</li>`).join("")}</ul><h2>Sources</h2><ul class="srcs">${n.src.map(([k, l]) => `<li>${cite(k, l)}</li>`).join("")}</ul>${n.press ? "<p class=\"note\">Some of this comes from press reports, and we say so where it does. The money map only changes when a company or a regulator puts the figure in writing.</p>" : ""}${n.nodes.includes("anthropic") ? "<p class=\"note\">Metriqs is built with Claude, which Anthropic makes.</p>" : ""}${shareHtml("news-" + n.id)}</aside></div>
 <section class="wrap sec"><div class="sh"><h2>More stories</h2>${arw("news", "All stories")}</div><div class="cards">${nx.map(cardHtml).join("")}</div></section><div class="wrap">${footHtml()}</div></article>`;
+}
+/* ---------- explained: longer pieces that stay true for months ---------- */
+const guideCard = n => `<article class="card"><a href="${esc(HREF("explained-" + n.id))}" data-go="explained-${n.id}">${fig(n.fig, "explained-" + n.id, "mini")}<p class="when">${esc(n.when)}</p><h3>${nb(n.title)}</h3><p>${esc(n.sum)}</p></a></article>`;
+function guideHtml(n) {
+  const co = n.nodes.map(k => byId[k]).filter(Boolean), more = GUIDES.filter(m => m !== n).slice(0, 3);
+  return `<article class="story"><header class="wrap"><p class="when"><b>Explained</b>${esc(n.when)}</p><h1>${nb(n.title)}</h1><p class="stand">${esc(n.sum)}</p></header>
+<div class="band"><div class="wrap">${fig(n.fig, "explained-" + n.id, "live")}</div></div>
+<div class="wrap cols"><div class="text">${n.body.map(([t, p]) => `<section><h2>${esc(t)}</h2>${paras(p)}</section>`).join("")}<section class="qv"><h2>See it at the table</h2><p>${arw(tableTo(n.view), viewBy[n.view].q)}</p></section></div>
+<aside><h2>In this piece</h2><ul class="who">${co.map(c => `<li>${lk("company-" + c.id, `<b>${esc(c.name)}</b><span>${c.v ? money(c.v) : ""}</span>`)}</li>`).join("")}</ul><h2>Sources</h2><ul class="srcs">${n.src.map(([k, l]) => `<li>${cite(k, l)}</li>`).join("")}</ul><p class="note">Metriqs is built with Claude, which Anthropic makes.</p>${shareHtml("explained-" + n.id)}</aside></div>
+${more.length ? `<section class="wrap sec"><div class="sh"><h2>More explained</h2></div><div class="cards">${more.map(guideCard).join("")}</div></section>` : ""}<section class="wrap sec"><div class="sh"><h2>Latest stories</h2>${arw("news", "All stories")}</div><div class="cards">${newest.filter(m => !m.next).slice(0, 3).map(cardHtml).join("")}</div></section><div class="wrap">${footHtml()}</div></article>`;
+}
+function guidesHtml() {
+  return `<div class="wrap list"><header class="ph"><h1>Explained</h1><p class="stand">Longer pieces on how the race is paid for, written for people who have never read about it.</p></header><div class="cards">${GUIDES.map(guideCard).join("")}</div>${footHtml()}</div>`;
 }
 /* ---------- every story ---------- */
 function newsHtml() {

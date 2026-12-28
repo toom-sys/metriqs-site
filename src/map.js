@@ -413,7 +413,7 @@ const here = () => { const n = decodeURIComponent(location.hash.slice(1)); if (!
 const docEl = document.scrollingElement || document.documentElement, getY = () => docEl.scrollTop, setY = v => docEl.scrollTo({ top: v, behavior: "instant" });
 let atAddr = null, leftAt = 0;
 function mark(s, silent) {
-  const x = addrOf(s), TB = { home: "home", news: "news", words: "", frontier: "frontier", game: "game", goal: "goal", sources: "" }, tab = s.mode in TB ? TB[s.mode] : "money"; menuEl.querySelectorAll(".ml").forEach(a => a.dataset.go === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  const x = addrOf(s), TB = { home: "home", news: "news", explained: "news", words: "", frontier: "frontier", game: "game", goal: "goal", sources: "" }, tab = s.mode in TB ? TB[s.mode] : "money"; menuEl.querySelectorAll(".ml").forEach(a => a.dataset.go === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.title = titleOf(x); const was = atAddr; atAddr = x; if (silent) return; const v = s.mode === "home" ? s.view : undefined; /* a chair keeps the question that was open */
   try { if (was === x) { if (PATHS && v) history.replaceState({ ...history.state, v }, ""); return; } if (PATHS) { history.replaceState({ ...history.state, y: leftAt }, ""); history.pushState({ y: 0, v }, "", pathOf(x)); } else if (location.hash.slice(1) !== x) history.replaceState(null, "", "#" + x); } catch (e) {}
 }

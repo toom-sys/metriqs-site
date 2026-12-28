@@ -136,5 +136,8 @@
 "SPCW":{"name":"S&P Global Ratings, notice on APLD ComputeCo, which names CoreWeave's grade","date":"10 Nov 2026","url":"https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3657562"},
 "SPDEF":{"name":"S&P Global Ratings, global corporate default study, 1981 to 2024","date":"27 Mar 2025","url":"https://maalot.co.il/Publications/FTS20250331162126.pdf"},
 "NEBMS":{"name":"Nebius statement on Microsoft","date":"8 Sept 2025","url":"https://nebius.com/newsroom/nebius-announces-multi-billion-dollar-agreement-with-microsoft-for-ai-infrastructure"},
+"ISQ":{"name":"Intersect, page on the Quantum site","date":"read 28 Dec 2026","url":"https://www.intersect.com/portfolio/quantum"},
+"ORJ":{"name":"Oracle statement on Project Jupiter","date":"27 Apr 2026","url":"https://www.oracle.com/news/announcement/oracle-borderplex-and-bloom-energy-to-power-project-jupiter-with-fuel-cell-technology-2026-04-27/"},
+"DCGEN":{"name":"Dataconomy, press report","date":"9 Nov 2026","url":"https://dataconomy.com/2026/11/09/anthropic-buys-34bn-in-gas-generators-for-data-centres/"},
 "METAQ4":{"name":"Meta results, fourth quarter of 2025","date":"28 Jan 2026","url":"https://www.sec.gov/Archives/edgar/data/1326801/000162828026003832/meta-12312025xexhibit991.htm"}
 }

@@ -1,6 +1,6 @@
 {
  "about": "What metriqs.io says today. Read this before looking for news. Everything here is already on the site.",
- "asOf": "2026-12-27",
+ "asOf": "2026-12-28",
  "questions": [
   {
    "id": "closest",
@@ -119,7 +119,7 @@
    "company": "Oracle",
    "chief": "Clay Magouyrk and Mike Sicilia",
    "cards": {
-    "power": "none",
+    "power": "rent",
     "chips": "rent",
     "sites": "own",
     "models": "none",

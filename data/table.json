@@ -195,10 +195,10 @@
    ],
    "hand": {
     "power": [
-     "none",
-     "No power deal of its own found in a document we could open.",
-     "ORCL",
-     ""
+     "rent",
+     "Relies on fuel cells from Bloom Energy: up to 2.45 gigawatts for one site in New Mexico, which is still being built.",
+     "ORJ",
+     "second paragraph"
     ],
     "chips": [
      "rent",
@@ -399,9 +399,9 @@
    "hand": {
     "power": [
      "own",
-     "Bought Intersect, which builds power plants beside data centres, for $5.9bn in March.",
-     "GOOG",
-     "Note 8"
+     "Bought Intersect, which builds power plants beside data centres, for $5.9bn in March. Its first site for Google, a solar farm in Texas, has been running since June.",
+     "ISQ",
+     "Status"
     ],
     "chips": [
      "own",
@@ -474,7 +474,7 @@
     ],
     "chips": [
      "rent",
-     "Buys them. Its filing lists graphics chips among the things it has to find enough of.",
+     "Buys them. Its filing says it may not find enough graphics chips, and lists a project called Terafab among its plans. We found no chip of its own in use.",
      "SPCX",
      "p.3"
     ],
@@ -600,8 +600,8 @@
    "hand": {
     "power": [
      "none",
-     "No power deal of its own found in a document we could open.",
-     "ANT",
+     "None of its own running, in any document we could open. Press reports in November said it agreed to buy $3.4bn of gas generators. It declined to comment.",
+     "DCGEN",
      ""
     ],
     "chips": [
@@ -968,6 +968,10 @@
     ]
    ],
    "to": [
+    [
+     "explained-cash",
+     "How this sum works"
+    ],
     [
      "news-oracle-orders",
      "Oracle has to build first"

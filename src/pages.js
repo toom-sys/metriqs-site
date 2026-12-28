@@ -1,5 +1,5 @@
 /* The pages made of words: the front page, the stories, the terms and the money bands. Their markup is in text.js, so the built page and the browser show the same thing. */
-const TEXTPAGE = { home: s => homeHtml(s), news: s => s.id ? storyHtml(newsBy[s.id]) : newsHtml(), words: () => wordsHtml(), flows: () => flowsHtml() };
+const TEXTPAGE = { home: s => homeHtml(s), news: s => s.id ? storyHtml(newsBy[s.id]) : newsHtml(), explained: s => s.id ? guideHtml(pieceOf(s)) : guidesHtml(), words: () => wordsHtml(), flows: () => flowsHtml() };
 function vText(s) {
   const at1 = addrOf(s), built = page.dataset.at === at1, here = s.mode === "home" && $("#tbl"); if (!built && !here) { page.innerHTML = TEXTPAGE[s.mode](s); page.dataset.at = at1; }
   if (s.mode === "home") { page.dataset.at = at1; tableShow(s); if (here && here._up) return; $("#tbl")._up = 1; markNew(); }
