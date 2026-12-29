@@ -1,0 +1,23 @@
+{
+"scale":{"src":"LEVELS","loc":"Table 1","t":"Google DeepMind researchers drew this scale. They put the general chatbots of 2023 and 2024 on the first step and marked every step above it as not yet achieved by a general system. The paper does not cover this year's models."},
+"steps":[
+{"n":1,"name":"Emerging","p":"","t":"Like an unskilled person, or somewhat better"},
+{"n":2,"name":"Competent","p":"50%","t":"At least as good as half of skilled adults"},
+{"n":3,"name":"Expert","p":"90%","t":"At least as good as 90% of skilled adults"},
+{"n":4,"name":"Exceptional","p":"99%","t":"At least as good as 99% of skilled adults"},
+{"n":5,"name":"ASI","p":"100%","t":"Better than every person"}
+],
+"already":"OpenAI's president says it is already here.",
+"dates":[
+{"who":"Jensen Huang","of":"Nvidia","node":"nvidia","said":"2026-03-23","now":1,"when":"Already here","what":"AGI","t":"He was asked about an AI that could start and run a technology company worth over $1bn, and said he thinks that is now. Later in the same interview he put the odds of such agents building Nvidia at zero.","src":"LEX","loc":"AGI timeline chapter","s":"Huang","k":"AGI"},
+{"who":"Greg Brockman","of":"OpenAI","node":"openai","said":"2026-09-03","now":1,"when":"Already here","what":"AGI","t":"OpenAI's president said he personally believes the company has reached it, and left users to decide for themselves. OpenAI's own launch page for the model does not contain the words \"general intelligence\".","src":"AXI","src2":"ASTRA","s":"Brockman","k":"AGI"},
+{"who":"Sam Altman","of":"OpenAI","node":"openai","said":"2026-08-26","due":"2026-12-31","exact":1,"when":"End of 2026","what":"AGI inside OpenAI","t":"TIME reported that OpenAI was \"not quite yet\" there, but by the end of the year would have an internal system he would call AGI. The date is in TIME's words, not in quotation marks.","src":"TIME26","s":"Altman","k":"AGI inside OpenAI"},
+{"who":"Anthropic","of":"","node":"anthropic","said":"2025-03-06","due":"2027-03-31","when":"Early 2027","what":"powerful AI","t":"It told the White House to expect powerful AI, at Nobel Prize level in most fields, in late 2026 or early 2027. In January 2026 its chief executive wrote that it could be one to two years off, or a good deal longer.","src":"ANTOSTP","src2":"AMO3","s":"Anthropic","k":"powerful AI","from":"2026-10-01"},
+{"who":"Elon Musk","of":"SpaceX","node":"spacex","said":"2026-01-23","due":"2027-12-31","exact":1,"when":"End of 2027","what":"AI smarter than any one person","t":"He said it might come by the end of 2026, and no later than the end of 2027.","src":"WEF","s":"Musk","k":"smarter than any one person","from":"2026-12-31"},
+{"who":"OpenAI","of":"","node":"openai","said":"2026-09-06","due":"2028-03-31","when":"March 2028","what":"an automated AI researcher","t":"The goal was announced in autumn 2025. The step before it, an automated research intern by September 2026, is one OpenAI says it has reached.","src":"OAIRES","s":"OpenAI","k":"an automated AI researcher"},
+{"who":"Demis Hassabis","of":"Google DeepMind","node":"google","said":"2026-05-22","due":"2031-12-31","when":"2029 to 2031","what":"AGI","t":"He expects it in 2030, give or take a year.","src":"HASS","s":"Hassabis","k":"AGI","from":"2029-01-01"},
+{"who":"Elon Musk","of":"SpaceX","node":"spacex","said":"2026-01-23","due":"2031-12-31","when":"2030 or 2031","what":"AI smarter than everyone together","t":"He said this would probably follow in about five years.","src":"WEF","s":"Musk","k":"smarter than everyone together","from":"2030-01-01"},
+{"who":"Masayoshi Son","of":"SoftBank","node":"softbank","said":"2024-06-21","due":"2034-06-21","when":"About 2034","what":"ASI","t":"SoftBank's chief executive wrote that it would come in about ten years, and be ten thousand times more intelligent than people.","src":"SBG24","loc":"CEO message","s":"Son","k":"ASI"},
+{"who":"2,778 AI researchers","of":"","said":"2024-01-05","due":"2047-12-31","when":"2047","what":"machines better than people at every task","t":"The survey's combined answer was an even chance by 2047, and a 10% chance by 2027, if science carries on without disruption.","src":"SURVEY","loc":"abstract","s":"2,778 researchers","k":"better than us at every task"}
+]
+}

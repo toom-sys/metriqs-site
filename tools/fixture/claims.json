@@ -1,0 +1,11 @@
+[
+{"who":"OpenAI","tag":"AGI","t":"Its charter defines AGI as \"highly autonomous systems that outperform humans at most economically valuable work\".","src":"CHART","loc":"opening"},
+{"who":"Anthropic","tag":"Powerful AI","t":"Its chief executive's term for a model that is smarter than a Nobel Prize winner in most relevant fields and can work on its own for days or weeks.","src":"AMO3"},
+{"who":"SoftBank","tag":"ASI","t":"Its stated mission is to realise Artificial Super Intelligence. It calls AGI \"a key milestone on the path to ASI\".","src":"SBG25","loc":"p.1"},
+{"who":"White House accord","tag":"Super Intelligence","t":"Signed by six companies on 29 September 2026. The words are in its title, but the text speaks only of frontier models and defines neither.","src":"ACCORD"},
+{"who":"Microsoft","tag":"AGI","t":"The October 2025 terms with OpenAI let it pursue AGI alone or with others.","src":"MSB25","loc":"terms list"},
+{"who":"Meta","tag":"Superintelligence","t":"Lists superintelligence among its AI investments.","src":"META","loc":"Risk factors"},
+{"who":"SpaceX","tag":"Not stated","t":"Its latest 10-Q uses neither artificial general intelligence nor superintelligence.","src":"SPCX","loc":"full-text search"},
+{"who":"Anthropic","tag":"Frontier","t":"Backs \"pacing the frontier\": developers and governments agreeing when to slow down. It says it may delay or suspend training or releases.","src":"ANT","loc":"p.241"},
+{"who":"Scientists","tag":"Not settled","t":"Live Science reported that scientists are not sure anyone could tell.","src":"LIVE","loc":"headline section"}
+]

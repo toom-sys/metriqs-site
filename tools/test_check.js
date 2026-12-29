@@ -1,5 +1,5 @@
 /* node tools/test_check.js   feeds the checker bad updates. Each one must be caught, and a clean one must pass. */
-const fs=require("fs"),os=require("os"),path=require("path"),{execFileSync}=require("child_process"),S=path.join(__dirname,"../data"),T=path.join(os.tmpdir(),"metriqs-check");let bad=0;
+const fs=require("fs"),os=require("os"),path=require("path"),{execFileSync}=require("child_process"),S=path.join(__dirname,"fixture"),T=path.join(os.tmpdir(),"metriqs-check");let bad=0;
 const DAY=JSON.parse(fs.readFileSync(`${S}/meta.json`)).asOf; // the day the live site was last updated, so these tests never go out of date
 const run=(name,want,fn,today=DAY)=>{fs.rmSync(T,{recursive:true,force:true});fs.cpSync(S,T,{recursive:true});const J=f=>({get:()=>JSON.parse(fs.readFileSync(`${T}/${f}.json`)),set:o=>fs.writeFileSync(`${T}/${f}.json`,JSON.stringify(o))});const ed=(f,g)=>{const j=J(f),o=j.get();const r=g(o);j.set(r||o)};fn(ed);let out;try{out=execFileSync("node",[path.join(__dirname,"check.js"),S,T,today]).toString()}catch(e){out=e.stdout.toString()}const got=out.split("\n")[0],ok=got===want[0]&&(!want[1]||out.includes(want[1]));if(!ok)bad++;console.log((ok?"ok    ":"WRONG ")+name+"  -> "+got+(ok?"":"\n"+out))};
 const log=(ed,src=["EPOCH"])=>{ed("changes",c=>{c.push({d:DAY,t:"Test entry.",files:["x"],src})});ed("meta",m=>{m.asOf=DAY})};
