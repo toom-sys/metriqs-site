@@ -1,0 +1,164 @@
+[
+ {
+  "id": "cash",
+  "d": "2026-12-28",
+  "when": "28 December 2026, updated 29 December",
+  "title": "How much of the AI building can each company pay for itself?",
+  "sum": "In its latest three months, only Microsoft's business brought in enough cash to cover what it spent on building. Meta just missed. Oracle's covered a fifth.",
+  "fig": "cover",
+  "nodes": [
+   "microsoft",
+   "meta",
+   "google",
+   "amazon",
+   "spacex",
+   "oracle"
+  ],
+  "view": "default",
+  "post": "Of the six big builders at our table, only Microsoft brought in enough cash to cover what it spent on building in its latest three months. SpaceX is up, as AI labs pay it rent. Oracle is down. How the sum works, and what it leaves out:",
+  "body": [
+   [
+    "The sum",
+    [
+     "Think of a café. It sells coffee, and it pays for beans, wages and rent. What is left in the till is the cash the business brought in. Then it buys a new oven. That is spending on building.",
+     "We divide the first figure by the second. In the three months to 30 September, Microsoft's business brought in $58.0bn. It spent $39.4bn on property and equipment. So it brought in $1.47 for each $1 it spent.",
+     "Both figures come from the cash flow statement that every listed company has to file."
+    ]
+   ],
+   [
+    "Three months tell a different story",
+    [
+     "Our table uses the longest stretch each company has reported so far this financial year. For Meta that is nine months, and it shows $1.17. In the last three of those months it was 97 cents.",
+     "Google fell from 96 cents over nine months to 82 cents in the last three. A $5.2bn fine from the European Commission and a build-up of stock took cash out of those months. Amazon fell from 65 cents to 55.",
+     "Most companies report their cash for the year so far, not for each quarter. So for Meta, Google, SpaceX and Oracle we took the last report away from this one. That sum is ours."
+    ]
+   ],
+   [
+    "Under $1 does not mean losing money",
+    [
+     "Each of the six businesses took in more cash than it paid out day to day. A figure under $1 means the building cost more than the business made in the same months. The rest has to come from savings, loans or new shares.",
+     "Over nine months, Google raised $85.2bn of debt and sold $61.9bn of new shares. Amazon borrowed $115bn. SpaceX raised $85.7bn when it listed in June."
+    ]
+   ],
+   [
+    "SpaceX is building to rent",
+    [
+     "SpaceX shows 27 cents over nine months. That average hides a jump. From January to June it was 12 cents. From July to September it was 49 cents.",
+     "The difference is rent. SpaceX lets other AI labs use its computers. Anthropic has agreed to pay it up to $120.5bn, into 2029. Sales at its AI unit reached $7.6bn in the three months to September, up from $0.8bn a year earlier.",
+     "Its finance chief says new computers earn back their cost in under a year. We cannot check that, because its accounts do not show it site by site. The rent is not all profit either. After running costs and $2.5bn of wear and tear, the AI unit made $431m in those three months.",
+     "The rent can also stop. SpaceX says these contracts typically run for three years, and either side can end them with 90 days' notice.",
+     "It is still speeding up. It expects to spend $35bn to $40bn from October to December, about twice as much as in the three months before. So its figure can fall even while the rent grows."
+    ]
+   ],
+   [
+    "Look twice at Oracle",
+    [
+     "Oracle shows 50 cents over six months. Most of that came early. From June to August it was 81 cents, because customers paid $11.4bn in advance. From September to November they paid only $0.5bn in advance, and the figure was 21 cents.",
+     "Money paid in advance is real cash, but Oracle still owes the work."
+    ]
+   ],
+   [
+    "Why the two leaders are not on the list",
+    [
+     "OpenAI and Anthropic mostly rent. Anthropic spent only $0.9bn on property of its own in nine months, so this sum would make it look far richer than it is.",
+     "For a renter, the bill is what counts. At the end of September Anthropic had $146.6bn to hand, counting a loan it had not used, and $70.7bn due within a year. OpenAI is private and publishes no accounts."
+    ]
+   ],
+   [
+    "What the sum leaves out",
+    [
+     "Not all of the building is for AI. Amazon's figure includes warehouses, and SpaceX's includes rockets.",
+     "Three months can mislead. One large bill or one early payment moves the figure, so look at both bars.",
+     "It leaves out equipment a company leases, debts it has to repay, and money paid to shareholders. It also leaves out savings. Google had $265bn of cash and securities at the end of September.",
+     "So this is a measure of who needs other people's money to keep building. It does not say who will run out."
+    ]
+   ],
+   [
+    "When it changes",
+    [
+     "The big builders report again in late January and February. We will redraw the chart then."
+    ]
+   ]
+  ],
+  "src": [
+   [
+    "MSFT",
+    "Cash flow statement, p.6"
+   ],
+   [
+    "META",
+    "Cash flow statement, p.10"
+   ],
+   [
+    "METAH1",
+    "Cash flow statement"
+   ],
+   [
+    "GOOG",
+    "Cash flow statement, p.9, and balance sheet, p.4"
+   ],
+   [
+    "GOOGH1",
+    "Cash flow statement, p.9"
+   ],
+   [
+    "GOOGCALL",
+    "Finance chief's remarks"
+   ],
+   [
+    "AMZN",
+    "Cash flow statement, p.3"
+   ],
+   [
+    "SPCX",
+    "Cash flow statement, p.9, and segment note"
+   ],
+   [
+    "SPCXH1",
+    "Cash flow statement"
+   ],
+   [
+    "SPCALL",
+    "Finance chief's remarks"
+   ],
+   [
+    "ORCL",
+    "Cash flow statement, p.5"
+   ],
+   [
+    "ORCLQ1",
+    "Cash flow statement, p.5"
+   ],
+   [
+    "ANT",
+    "p.143, p.179 and cash flow statement"
+   ]
+  ],
+  "quarter": {
+   "microsoft": [
+    58.0,
+    39.367
+   ],
+   "meta": [
+    32.785,
+    33.942
+   ],
+   "google": [
+    42.29,
+    51.355
+   ],
+   "amazon": [
+    42.422,
+    77.259
+   ],
+   "spacex": [
+    9.631,
+    19.593
+   ],
+   "oracle": [
+    6.407,
+    30.825
+   ]
+  }
+ }
+]

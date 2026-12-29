@@ -1,10 +1,11 @@
 /* node tools/test_check.js   feeds the checker bad updates. Each one must be caught, and a clean one must pass. */
-const fs=require("fs"),os=require("os"),path=require("path"),{execFileSync}=require("child_process"),S=path.join(__dirname,"../data"),T=path.join(os.tmpdir(),"metriqs-check");let bad=0;
-const run=(name,want,fn,today="2026-12-28")=>{fs.rmSync(T,{recursive:true,force:true});fs.cpSync(S,T,{recursive:true});const J=f=>({get:()=>JSON.parse(fs.readFileSync(`${T}/${f}.json`)),set:o=>fs.writeFileSync(`${T}/${f}.json`,JSON.stringify(o))});const ed=(f,g)=>{const j=J(f),o=j.get();const r=g(o);j.set(r||o)};fn(ed);let out;try{out=execFileSync("node",[path.join(__dirname,"check.js"),S,T,today]).toString()}catch(e){out=e.stdout.toString()}const got=out.split("\n")[0],ok=got===want[0]&&(!want[1]||out.includes(want[1]));if(!ok)bad++;console.log((ok?"ok    ":"WRONG ")+name+"  -> "+got+(ok?"":"\n"+out))};
-const log=(ed,src=["EPOCH"])=>{ed("changes",c=>{c.push({d:"2026-12-28",t:"Test entry.",files:["x"],src})});ed("meta",m=>{m.asOf="2026-12-28"})};
+const fs=require("fs"),os=require("os"),path=require("path"),{execFileSync}=require("child_process"),S=path.join(__dirname,"fixture"),T=path.join(os.tmpdir(),"metriqs-check");let bad=0;
+const DAY=JSON.parse(fs.readFileSync(`${S}/meta.json`)).asOf; // the day the live site was last updated, so these tests never go out of date
+const run=(name,want,fn,today=DAY)=>{fs.rmSync(T,{recursive:true,force:true});fs.cpSync(S,T,{recursive:true});const J=f=>({get:()=>JSON.parse(fs.readFileSync(`${T}/${f}.json`)),set:o=>fs.writeFileSync(`${T}/${f}.json`,JSON.stringify(o))});const ed=(f,g)=>{const j=J(f),o=j.get();const r=g(o);j.set(r||o)};fn(ed);let out;try{out=execFileSync("node",[path.join(__dirname,"check.js"),S,T,today]).toString()}catch(e){out=e.stdout.toString()}const got=out.split("\n")[0],ok=got===want[0]&&(!want[1]||out.includes(want[1]));if(!ok)bad++;console.log((ok?"ok    ":"WRONG ")+name+"  -> "+got+(ok?"":"\n"+out))};
+const log=(ed,src=["EPOCH"])=>{ed("changes",c=>{c.push({d:DAY,t:"Test entry.",files:["x"],src})});ed("meta",m=>{m.asOf=DAY})};
 run("nothing changed",["PASS"],()=>{});
-run("clean score update",["PASS"],ed=>{ed("board-overall",b=>{b.asOf="2026-12-28";b.rows[4].v=171.3});log(ed)});
-run("clean price update",["PASS"],ed=>{ed("companies",c=>{c.filter(n=>n.worth&&n.worth.kind==="market").forEach(n=>n.worth.w[4]*=1.03)});ed("meta",m=>{m.values="2026-12-28"});log(ed,["W_nvidia"])});
+run("clean score update",["PASS"],ed=>{ed("board-overall",b=>{b.asOf=DAY;b.rows[4].v=171.3});log(ed)});
+run("clean price update",["PASS"],ed=>{ed("companies",c=>{c.filter(n=>n.worth&&n.worth.kind==="market").forEach(n=>n.worth.w[4]*=1.03)});ed("meta",m=>{m.values=DAY});log(ed,["W_nvidia"])});
 run("change with no log entry",["STOP","nothing was added"],ed=>{ed("board-overall",b=>{b.rows[4].v=171.3})});
 run("log entry with no source",["STOP","names no source"],ed=>{ed("board-overall",b=>{b.rows[4].v=171.3});log(ed,[])});
 run("source that does not exist",["STOP","is not in sources.json"],ed=>{ed("links",l=>{l[0].src="MADEUP"});log(ed)});
@@ -16,14 +17,14 @@ run("unknown lab",["STOP","not in labs.json"],ed=>{ed("board-overall",b=>{b.rows
 run("price moved, date did not",["STOP","meta.values did not"],ed=>{ed("companies",c=>{c.find(n=>n.id==="nvidia").worth.w[4]=3500});log(ed)});
 run("link with no place in the document",["STOP","where in the document"],ed=>{ed("links",l=>{l.push({...l[0],n:99,loc:""})});log(ed)});
 run("link to a company not on the map",["STOP","not on the map"],ed=>{ed("links",l=>{l.push({...l[0],n:99,to:"ghostco"})});log(ed)});
-run("old log entry deleted",["STOP","removed or edited"],ed=>{ed("changes",()=>[{d:"2026-12-28",t:"New.",src:["EPOCH"]}]);ed("meta",m=>{m.asOf="2026-12-28"})});
+run("old log entry deleted",["STOP","removed or edited"],ed=>{ed("changes",()=>[{d:DAY,t:"New.",src:["EPOCH"]}]);ed("meta",m=>{m.asOf=DAY})});
 run("long dash in the text",["STOP","long dash"],ed=>{ed("stories",s=>{s[0].read+=" One \u2014 two."});log(ed)});
 run("prediction of failure",["STOP","predicts a failure"],ed=>{ed("companies",c=>{c[1].hinders="It will fail by June."});log(ed)});
 run("investment advice",["STOP","investment advice"],ed=>{ed("companies",c=>{c[1].helps="You should buy it."});log(ed)});
 run("markup slipped into text",["STOP","markup"],ed=>{ed("claims",c=>{c[0].t+="<img src=x>"});log(ed)});
 run("broken file",["STOP","does not parse"],()=>fs.writeFileSync(`${T}/links.json`,"[{"));
-run("new leader goes to a person",["ASK","new leader"],ed=>{ed("board-overall",b=>{b.asOf="2026-12-28";b.rows.push({m:"New-1",lab:"google",d:"2026-12-27",v:181,lo:176,hi:186,access:"closed"})});log(ed)});
-run("40% price jump goes to a person",["ASK","more than 20%"],ed=>{ed("companies",c=>{c.find(n=>n.id==="amd").worth.w[4]*=1.4});ed("meta",m=>{m.values="2026-12-28"});log(ed,["W_amd"])});
+run("new leader goes to a person",["ASK","new leader"],ed=>{ed("board-overall",b=>{b.asOf=DAY;b.rows.push({m:"New-1",lab:"google",d:"2026-12-27",v:181,lo:176,hi:186,access:"closed"})});log(ed)});
+run("40% price jump goes to a person",["ASK","more than 20%"],ed=>{ed("companies",c=>{c.find(n=>n.id==="amd").worth.w[4]*=1.4});ed("meta",m=>{m.values=DAY});log(ed,["W_amd"])});
 run("new link goes to a person",["ASK","new link"],ed=>{ed("links",l=>{l.push({...l[0],n:99})});log(ed)});
 run("new move in the game goes to a person",["ASK","new or changed entry"],ed=>{ed("game",g=>{g.moves.push({d:"2026-12-27",who:"Google",t:"Says something.",src:"ACCORD",loc:"full text"})});log(ed,["ACCORD"])});
 run("date with no source",["STOP","is not in sources.json"],ed=>{ed("goal",g=>{g.dates[3].src="MADEUP"});log(ed)});
@@ -44,8 +45,8 @@ run("cloud credits on a contract",["STOP","only a stake"],ed=>{ed("links",l=>{l[
 run("new story goes to a person",["ASK","new or changed"],ed=>{ed("news",n=>{n.push({...n[1],id:"another-story"})});log(ed)});
 /* the live site can be older than the stories: it must be compared with, not refused */
 /* the table on the front page, and the short stories */
-run("short story goes to a person",["ASK","new or changed"],ed=>{ed("news",n=>{n.push({id:"short-one",d:"2026-12-28",when:"28 December 2026",title:"A short story",sum:"One line.",view:"default",seat:"nvidia",was:"AA-",now:"A+",post:"One line for a post.",nodes:["nvidia"],what:["What happened."],src:[["SPNV",""]]})});log(ed,["SPNV"])});
-run("short story that moves no question",["STOP","which question it moves"],ed=>{ed("news",n=>{n.push({id:"short-one",d:"2026-12-28",when:"28 December 2026",title:"A short story",sum:"One line.",post:"One line.",nodes:[],what:["What happened."],src:[["SPNV",""]]})});log(ed)});
+run("short story goes to a person",["ASK","new or changed"],ed=>{ed("news",n=>{n.push({id:"short-one",d:DAY,when:"28 December 2026",title:"A short story",sum:"One line.",view:"default",seat:"nvidia",was:"AA-",now:"A+",post:"One line for a post.",nodes:["nvidia"],what:["What happened."],src:[["SPNV",""]]})});log(ed,["SPNV"])});
+run("short story that moves no question",["STOP","which question it moves"],ed=>{ed("news",n=>{n.push({id:"short-one",d:DAY,when:"28 December 2026",title:"A short story",sum:"One line.",post:"One line.",nodes:[],what:["What happened."],src:[["SPNV",""]]})});log(ed)});
 run("post too long for X",["STOP","over 255"],ed=>{ed("news",n=>{n[0].post="a ".repeat(140)});log(ed)});
 run("link inside a post",["STOP","no links"],ed=>{ed("news",n=>{n[0].post="Read https://example.com now"});log(ed)});
 run("moved figure with no chair",["STOP","needs a question and a chair"],ed=>{ed("news",n=>{n[3].now="36MW"});log(ed)});
@@ -56,6 +57,6 @@ run("card with no source",["STOP","is not in sources.json"],ed=>{ed("table",t=>{
 run("grade cut goes to a person",["ASK","S&P's grade goes from"],ed=>{ed("table",t=>{t.seats.find(s=>s.id==="oracle").rating.g="BB+"});log(ed,["SPOUT"])});
 run("card that changes hands goes to a person",["ASK","card goes from"],ed=>{ed("table",t=>{t.seats[0].hand.chips[0]="own"});log(ed,["OAIJ"])});
 run("new boss goes to a person",["ASK","gives up the chair"],ed=>{ed("table",t=>{t.seats[1].boss="Someone Else"});log(ed,["MSFT"])});
-{const L=path.join(os.tmpdir(),"metriqs-live");fs.rmSync(L,{recursive:true,force:true});fs.cpSync(S,L,{recursive:true});["news","glossary","table"].forEach(f=>fs.rmSync(`${L}/${f}.json`));const c=JSON.parse(fs.readFileSync(`${L}/changes.json`));fs.writeFileSync(`${L}/changes.json`,JSON.stringify(c.filter(x=>x.d!==c.map(y=>y.d).sort().pop())));let out;try{out=execFileSync("node",[path.join(__dirname,"check.js"),L,S,"2026-12-28"]).toString()}catch(e){out=e.stdout.toString()}const ok=out.split("\n")[0]==="ASK"&&/news .*new or changed/.test(out);if(!ok)bad++;console.log(ok?"ok   ":"WRONG","live site from before the stories and the table  -> "+out.split("\n")[0]);fs.rmSync(L,{recursive:true,force:true})}
+{const L=path.join(os.tmpdir(),"metriqs-live");fs.rmSync(L,{recursive:true,force:true});fs.cpSync(S,L,{recursive:true});["news","glossary","table"].forEach(f=>fs.rmSync(`${L}/${f}.json`));const c=JSON.parse(fs.readFileSync(`${L}/changes.json`));fs.writeFileSync(`${L}/changes.json`,JSON.stringify(c.filter(x=>x.d!==c.map(y=>y.d).sort().pop())));let out;try{out=execFileSync("node",[path.join(__dirname,"check.js"),L,S,DAY]).toString()}catch(e){out=e.stdout.toString()}const ok=out.split("\n")[0]==="ASK"&&/news .*new or changed/.test(out);if(!ok)bad++;console.log(ok?"ok   ":"WRONG","live site from before the stories and the table  -> "+out.split("\n")[0]);fs.rmSync(L,{recursive:true,force:true})}
 console.log(bad?bad+" WRONG":"ALL CAUGHT");
 process.exit(bad?1:0);
