@@ -145,5 +145,8 @@
 "ISQ":{"name":"Intersect, page on the Quantum site","date":"read 28 Dec 2026","url":"https://www.intersect.com/portfolio/quantum"},
 "ORJ":{"name":"Oracle statement on Project Jupiter","date":"27 Apr 2026","url":"https://www.oracle.com/news/announcement/oracle-borderplex-and-bloom-energy-to-power-project-jupiter-with-fuel-cell-technology-2026-04-27/"},
 "DCGEN":{"name":"Dataconomy, press report","date":"9 Nov 2026","url":"https://dataconomy.com/2026/11/09/anthropic-buys-34bn-in-gas-generators-for-data-centres/"},
-"METAQ4":{"name":"Meta results, fourth quarter of 2025","date":"28 Jan 2026","url":"https://www.sec.gov/Archives/edgar/data/1326801/000162828026003832/meta-12312025xexhibit991.htm"}
+"METAQ4":{"name":"Meta results, fourth quarter of 2025","date":"28 Jan 2026","url":"https://www.sec.gov/Archives/edgar/data/1326801/000162828026003832/meta-12312025xexhibit991.htm"},
+"EVREV":{"name":"Exponential View, AI Investment Brief, its estimates","date":"7 Dec 2026","url":"https://www.investmentbrief.ai/p/ai-investment-brief-monday-12"},
+"EVCAP":{"name":"Exponential View, AI Investment Brief, its estimates","date":"28 Dec 2026","url":"https://www.investmentbrief.ai/p/ai-investment-brief-monday-15"},
+"EVVC":{"name":"Exponential View, Cash and carry, its estimates","date":"2 Dec 2026","url":"https://www.investmentbrief.ai/p/cash-and-carry"}
 }
