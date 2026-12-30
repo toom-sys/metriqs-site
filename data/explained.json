@@ -160,5 +160,156 @@
     30.825
    ]
   }
+ },
+ {
+  "id": "sales-vs-building",
+  "d": "2026-12-30",
+  "when": "30 December 2026",
+  "title": "Are AI sales growing faster than the AI building?",
+  "sum": "As a rate, yes, on one research firm's count. In dollars, no. Four big cloud sellers spent $108.3bn more on building in their latest three months than a year earlier. Their cloud sales were up $45.7bn.",
+  "fig": "bars",
+  "bars": [
+   {
+    "t": "Building at four cloud sellers: latest three months against a year earlier",
+    "n": "up $108.3bn",
+    "v": 108.331
+   },
+   {
+    "t": "Their cloud sales: same months against a year earlier",
+    "n": "up $45.7bn",
+    "v": 45.662
+   }
+  ],
+  "nodes": [
+   "microsoft",
+   "amazon",
+   "google",
+   "oracle",
+   "anthropic",
+   "meta"
+  ],
+  "view": "default",
+  "post": "Are AI sales growing faster than the AI building? As a rate, yes, on one research firm's count. In dollars, no. Four big cloud sellers spent $108.3bn more on building in three months than a year earlier. Cloud sales rose $45.7bn. How both can be true:",
+  "body": [
+   [
+    "The claim",
+    [
+     "Exponential View is a research firm that counts the money in AI. Its AI Investment Brief is written for paying subscribers. We read only the parts it publishes free.",
+     "On 7 December it put AI sales in November at a yearly pace of $372bn, four times the level of a year earlier. That is its estimate of what customers pay for AI, with each dollar counted once.",
+     "On 28 December it estimated that the cloud companies it tracks will spend $206bn on AI building from October to December. Its figure for the same months of 2025 was $96bn. That is a little over twice as much.",
+     "So on its count, sales multiplied by four while building multiplied by a little over two. It wrote that sales have been growing faster than the companies have been raising their building plans."
+    ]
+   ],
+   [
+    "What the filings can check",
+    [
+     "Listed companies have to file a cash flow statement. One line shows what was spent on property and equipment. We call that building.",
+     "We read it for Microsoft, Amazon, Google and Oracle. They are the four companies at our table that report cloud sales: money from renting out computers over the internet. In their latest three months they spent $198.8bn on building between them. A year earlier it was $90.5bn. That is 2.2 times as much.",
+     "Google and Oracle report building for the year so far. So we took their earlier report away from the latest one. That sum is ours.",
+     "So the filings back the building half of the claim. Exponential View counts AI building only and gets a little over twice. The filings count all building and show much the same pace.",
+     "The sales half cannot be checked the same way. None of the four reports AI sales as a line of its own. The nearest line is cloud sales."
+    ]
+   ],
+   [
+    "The dollars",
+    [
+     "Over the same months the four took $124.2bn in cloud sales. A year earlier it was $78.5bn. That is 1.6 times as much.",
+     "Now look at the rise in dollars. Building rose by $108.3bn. Cloud sales rose by $45.7bn. For each extra $1 of cloud sales, the four spent an extra $2.37 on building.",
+     "A year earlier the four spent $12.0bn more on building than they took in cloud sales. In the latest three months they spent $74.6bn more.",
+     "It is the same at each of the four. Microsoft's building rose by $20.0bn and its Azure sales by $10.8bn. Amazon's building rose by $42.2bn and sales at AWS, its cloud arm, by $13.0bn. Google's rose by $27.4bn and $15.6bn. Oracle's rose by $18.8bn and $6.4bn."
+    ]
+   ],
+   [
+    "How both can be true",
+    [
+     "Sales can grow faster than spending and still fall further behind. Think of a café that sells $10 of coffee and spends $100 on a new kitchen. The next year it sells $40 and spends $200. Sales grew four times and spending twice. The gap went from $90 to $160.",
+     "Exponential View's own figures have that shape. At November's pace, AI sales come to $93bn in three months. A quarter of that, for a year earlier, is about $23bn. Set against building of $206bn and $96bn, the gap went from about $73bn to $113bn. Those sums are ours, made from its figures.",
+     "It also explains why its four times is so far from the 1.6 times in the filings. Cloud sales include older business that is not AI, such as storage and office software. Count only the new part and the rate of growth looks much higher.",
+     "The rise in dollars is the steadier test, because it does not depend on where the count starts. Unless the older business shrank, AI can account for no more than $45.7bn of the rise in cloud sales at the four."
+    ]
+   ],
+   [
+    "Where the claim holds",
+    [
+     "At one lab the claim holds in dollars too. Anthropic is the only one of the two leaders with published accounts. It mostly rents its computers, so its bill for computing stands in for building. In the nine months to September its sales were $33.2bn, against $2.5bn a year earlier. Its bill for computing was $18.8bn, against $4.4bn.",
+     "So its sales rose by $30.7bn and that bill by $14.4bn. A year earlier it took in 58 cents for each $1 of that bill. Now it takes in $1.77. Computing is not its only cost, and it still made an operating loss of $1.3bn over the nine months.",
+     "Building and sales are also different kinds of money. A data centre is paid for once and earns for years. Exponential View's fuller test sets a year of AI sales against a year's cost of the data centres already running. On 7 December it put sales at 188% of that cost."
+    ]
+   ],
+   [
+    "What that test leaves out",
+    [
+     "It counts only the data centres that are switched on. Exponential View estimates that the building promised up to November 2027 will cost $495bn a year once it is running. For the building promised up to November 2028, its figure is $727bn a year.",
+     "Against that, it puts yearly sales by the cloud and data centre companies at $288bn. The second of those costs is about two and a half times as much. Those sales are also more than three-quarters of all the AI sales it counts.",
+     "Many of their customers are young companies spending investors' money. On 2 December it estimated that investors' money pays for about a fifth of those sales directly, within a range of 14% to 47%, and that companies backed by investors account for another quarter."
+    ]
+   ],
+   [
+    "What we could not check",
+    [
+     "Exponential View's workings are behind its paywall. We have not seen which companies it counts, how it separates AI building from the rest, or how it removes double counting. Its figure for October to December is an estimate made before those months had ended.",
+     "Its sales figure takes one month and multiplies it by twelve. Its count for the twelve months to November is $212bn.",
+     "The cloud lines in the filings are a rough stand-in for AI sales. They hold business that is not AI. They also miss AI sold inside other products: Microsoft counts its Copilot tools with its office software, not with Azure. Google Cloud includes office software and sales of Google's own chips. Oracle's includes business software. Oracle's three months end in November and the others' in September.",
+     "Not all building is for AI. Amazon's includes warehouses. Meta is left out because it sells no cloud, so its filing has no sales line to set beside its building. Worked out the same way as Google's, that rose from $18.8bn to $33.9bn. OpenAI is private and publishes no accounts."
+    ]
+   ],
+   [
+    "When it changes",
+    [
+     "The four report again in late January and February. The test will be the same: how many dollars building rose by, and how many dollars cloud sales rose by. If both double again, the gap doubles too. It narrows only when sales rise by more dollars than building does.",
+     "Rates do matter in the end. Take Exponential View's figures, and let sales multiply by four again and building by a little over two again. The gap for three months would then be about $70bn, down from $113bn. Whether either rate lasts is the open question."
+    ]
+   ]
+  ],
+  "src": [
+   [
+    "EVREV",
+    "AI Cycle Status and the lines above it. Free part only"
+   ],
+   [
+    "EVCAP",
+    "Opening lines. Free part only"
+   ],
+   [
+    "EVVC",
+    "Opening lines. Free part only"
+   ],
+   [
+    "MSFT",
+    "Cash flow statement, p.6, and revenue by product and service"
+   ],
+   [
+    "AMZN",
+    "Cash flow statement, p.3, and Note 8, segments"
+   ],
+   [
+    "GOOG",
+    "Cash flow statement, p.9, and Note 2, revenues"
+   ],
+   [
+    "GOOGH1",
+    "Cash flow statement, p.9"
+   ],
+   [
+    "ORCL",
+    "Cash flow statement, p.5, and statement of operations"
+   ],
+   [
+    "ORCLQ1",
+    "Cash flow statement, p.5"
+   ],
+   [
+    "META",
+    "Cash flow statement, p.10"
+   ],
+   [
+    "METAH1",
+    "Cash flow statement"
+   ],
+   [
+    "ANT",
+    "Summary financial data, statements of operations"
+   ]
+  ]
  }
 ]
