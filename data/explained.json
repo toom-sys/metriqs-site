@@ -166,7 +166,7 @@
   "d": "2026-12-30",
   "when": "30 December 2026",
   "title": "Are AI sales growing faster than the AI building?",
-  "sum": "As a rate, yes, on one research firm's count. In dollars, no. Four big cloud sellers spent $108.3bn more on building in their latest three months than a year earlier. Their cloud sales were up $45.7bn.",
+  "sum": "As a rate, yes, on one research firm's count. In dollars, no. Four big cloud sellers spent $108.3bn more on building in their latest three months than a year earlier. All their sales, AI or not, were up $67.6bn.",
   "fig": "bars",
   "bars": [
    {
@@ -175,9 +175,9 @@
     "v": 108.331
    },
    {
-    "t": "Their cloud sales: same months against a year earlier",
-    "n": "up $45.7bn",
-    "v": 45.662
+    "t": "All their sales, AI or not: same months against a year earlier",
+    "n": "up $67.6bn",
+    "v": 67.643
    }
   ],
   "nodes": [
@@ -189,7 +189,7 @@
    "meta"
   ],
   "view": "default",
-  "post": "Are AI sales growing faster than the AI building? As a rate, yes, on one research firm's count. In dollars, no. Four big cloud sellers spent $108.3bn more on building in three months than a year earlier. Cloud sales rose $45.7bn. How both can be true:",
+  "post": "Are AI sales growing faster than the AI building? On one firm's count, yes, as a rate. In dollars, no. Four cloud sellers spent $108.3bn more on building in three months than a year earlier. All their sales, AI or not, rose $67.6bn. Why both are true:",
   "body": [
    [
     "The claim",
@@ -207,7 +207,7 @@
      "We read it for Microsoft, Amazon, Google and Oracle. They are the four companies at our table that report cloud sales: money from renting out computers over the internet. In their latest three months they spent $198.8bn on building between them. A year earlier it was $90.5bn. That is 2.2 times as much.",
      "Google and Oracle report building for the year so far. So we took their earlier report away from the latest one. That sum is ours.",
      "So the filings back the building half of the claim. Exponential View counts AI building only and gets a little over twice. The filings count all building and show much the same pace.",
-     "The sales half cannot be checked the same way. None of the four reports AI sales as a line of its own. The nearest line is cloud sales."
+     "The sales half cannot be checked the same way. None of the four reports AI sales as a line of its own. So we use two lines that they do report. The nearest is cloud sales. The widest is all their sales, of every kind."
     ]
    ],
    [
@@ -216,7 +216,8 @@
      "Over the same months the four took $124.2bn in cloud sales. A year earlier it was $78.5bn. That is 1.6 times as much.",
      "Now look at the rise in dollars. Building rose by $108.3bn. Cloud sales rose by $45.7bn. For each extra $1 of cloud sales, the four spent an extra $2.37 on building.",
      "A year earlier the four spent $12.0bn more on building than they took in cloud sales. In the latest three months they spent $74.6bn more.",
-     "It is the same at each of the four. Microsoft's building rose by $20.0bn and its Azure sales by $10.8bn. Amazon's building rose by $42.2bn and sales at AWS, its cloud arm, by $13.0bn. Google's rose by $27.4bn and $15.6bn. Oracle's rose by $18.8bn and $6.4bn."
+     "Cloud is not the only place AI sales can sit. Microsoft, for one, counts its Copilot tools with its office software. So take the widest count there is: all the sales the four reported, of every kind. That rose by $67.6bn, from $376.2bn to $443.9bn. Even if every dollar of that rise came from AI, building rose by $40.7bn more.",
+     "It is the same at each of the four. Microsoft's building rose by $20.0bn, its Azure sales by $10.8bn and all its sales by $14.6bn. Amazon's building rose by $42.2bn, sales at AWS, its cloud arm, by $13.0bn and all its sales by $21.8bn. Google's rose by $27.4bn, $15.6bn and $25.2bn. Oracle's rose by $18.8bn, $6.4bn and $6.0bn, as its older lines shrank."
     ]
    ],
    [
@@ -249,14 +250,14 @@
     [
      "Exponential View's workings are behind its paywall. We have not seen which companies it counts, how it separates AI building from the rest, or how it removes double counting. Its figure for October to December is an estimate made before those months had ended.",
      "Its sales figure takes one month and multiplies it by twelve. Its count for the twelve months to November is $212bn.",
-     "The cloud lines in the filings are a rough stand-in for AI sales. They hold business that is not AI. They also miss AI sold inside other products: Microsoft counts its Copilot tools with its office software, not with Azure. Google Cloud includes office software and sales of Google's own chips. Oracle's includes business software. Oracle's three months end in November and the others' in September.",
-     "Not all building is for AI. Amazon's includes warehouses. Meta is left out because it sells no cloud, so its filing has no sales line to set beside its building. Worked out the same way as Google's, that rose from $18.8bn to $33.9bn. OpenAI is private and publishes no accounts."
+     "The cloud lines in the filings are a rough stand-in for AI sales. They hold business that is not AI, and they miss AI sold inside other products. That is why we count all sales as well. Google Cloud includes office software and sales of Google's own chips. Oracle's includes business software. Oracle's three months end in November and the others' in September.",
+     "Not all building is for AI. Amazon's includes warehouses. Meta is not in the sums, because it sells no cloud. It fits the pattern all the same. Its building, worked out the same way as Google's, rose by $15.1bn, from $18.8bn to $33.9bn. All its sales rose by $13.4bn. OpenAI is private and publishes no accounts."
     ]
    ],
    [
     "When it changes",
     [
-     "The four report again in late January and February. The test will be the same: how many dollars building rose by, and how many dollars cloud sales rose by. If both double again, the gap doubles too. It narrows only when sales rise by more dollars than building does.",
+     "The four report again in late January and February. The test will be the same: how many dollars building rose by, and how many dollars sales rose by. If both double again, the gap doubles too. It narrows only when sales rise by more dollars than building does.",
      "Rates do matter in the end. Take Exponential View's figures, and let sales multiply by four again and building by a little over two again. The gap for three months would then be about $70bn, down from $113bn. Whether either rate lasts is the open question."
     ]
    ]
@@ -276,15 +277,15 @@
    ],
    [
     "MSFT",
-    "Cash flow statement, p.6, and revenue by product and service"
+    "Cash flow statement, p.6, income statement, p.3, and revenue by product and service"
    ],
    [
     "AMZN",
-    "Cash flow statement, p.3, and Note 8, segments"
+    "Cash flow statement, p.3, statement of operations, p.4, and Note 8, segments"
    ],
    [
     "GOOG",
-    "Cash flow statement, p.9, and Note 2, revenues"
+    "Cash flow statement, p.9, income statement, p.5, and Note 2, revenues"
    ],
    [
     "GOOGH1",
@@ -292,7 +293,7 @@
    ],
    [
     "ORCL",
-    "Cash flow statement, p.5, and statement of operations"
+    "Cash flow statement, p.5, and statement of operations, p.2"
    ],
    [
     "ORCLQ1",
@@ -300,7 +301,7 @@
    ],
    [
     "META",
-    "Cash flow statement, p.10"
+    "Cash flow statement, p.10, and income statement, p.7"
    ],
    [
     "METAH1",
